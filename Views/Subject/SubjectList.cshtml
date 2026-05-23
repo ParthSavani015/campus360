@@ -1,0 +1,300 @@
+@model List<Campus360.Models.SubjectModel>
+
+
+@{
+    ViewData["Title"] = "Subject List";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/List.css" />
+    <style>
+        .export-dropdown { position: relative; display:inline-block; }
+        .export-menu {
+            display:none;
+            position:absolute;
+            top:100%;
+            right:0;
+            z-index:1000;
+            background:white;
+            border:1px solid #ddd;
+            border-radius:8px;
+            box-shadow:0 4px 12px rgba(0,0,0,0.1);
+            width:150px;
+        }
+        .export-menu.show { display:block; }
+        .export-menu a { padding:8px 12px; display:block; color:#333; text-decoration:none; }
+        .export-menu a:hover { background:#f8f9fa; }
+
+        .custom-pagination { display:flex; justify-content:center; gap:8px; margin-top:15px; }
+        th.sortable { cursor:pointer; }
+        th.sorted-asc:after { content:" ↑"; }
+        th.sorted-desc:after { content:" ↓"; }
+    </style>
+}
+
+<div class="col-xl-12">
+
+    <!-- Filters -->
+    <div class="card mb-4 user-list-card">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" id="searchSubject" class="form-control filter-input" placeholder="Search Subject" />
+                </div>
+                <div class="col-md-4">
+                    <select id="filterStatus" class="form-select filter-input">
+                        <option value="">-- Select Status --</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUBJECT TABLE -->
+    <div class="card user-list-card">
+        <div class="card-header d-flex justify-content-end align-items-center gap-2">
+
+            <div class="export-dropdown">
+                <button id="exportBtn" class="btn btn-outline-secondary rounded-pill px-3">
+                    <i class="bi bi-download"></i> Export
+                </button>
+
+                <div class="export-menu" id="exportMenu">
+                    <a id="exportCsv"><i class="bi bi-file-earmark-spreadsheet"></i> Export CSV</a>
+                    <a id="exportPdf"><i class="bi bi-filetype-pdf"></i> Export PDF</a>
+                </div>
+            </div>
+
+           <a href="/Subject/AddSubject?courseId=@ViewBag.CourseId" class="btn btn-primary rounded-pill px-4">
+                <i class="bi bi-plus-lg"></i> New Subject
+            </a>
+
+        </div>
+
+        <div class="card-body">
+            <table id="subjectTable" class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th class="sortable fw-bold" data-col="0">ID</th>
+                        <th class="sortable fw-bold" data-col="1">SUBJECT CODE</th>
+                        <th class="sortable fw-bold" data-col="2">SUBJECT NAME</th>
+                        <th class="sortable fw-bold" data-col="3">COURSE</th>
+                        <th class="sortable fw-bold" data-col="4">TYPE</th>
+                        <th class="sortable fw-bold" data-col="5">Semester Number</th>
+                        <th class="sortable fw-bold" data-col="6">STATUS</th>
+                        <th class="sortable fw-bold" data-col="7">CREATED DATE</th>
+                        <th class="text-center fw-bold">ACTIONS</th>
+                    </tr>
+                </thead>
+
+                       <tbody id="subjectBody">
+                              @if (Model != null && Model.Count > 0)
+                              {
+                                  foreach (var s in Model)
+                                  {
+                                      <tr>
+                                          <td>@s.Id</td>
+                                          <td>@s.SubjectCode</td>
+                                          <td>@s.SubjectName</td>
+                                          <td>@s.CourseName</td> 
+                                          <td>@s.SubjectTypeName</td>
+                                          <td>@s.SemesterNumber</td>
+                                          <td>
+                                              @if (s.IsActive)
+                                              {
+                                                  <span class="badge bg-label-success">Active</span>
+                                              }
+                                              else
+                                              {
+                                                  <span class="badge bg-label-danger">Inactive</span>
+                                              }
+                                          </td>
+                                          <td>@s.DOC.ToString("yyyy-MM-dd")</td>
+
+                                          <td class="text-center">
+                                              <a href="/Subject/ViewSubject/@s.Id" class="action-btn text-primary">
+                                                  <i class="bx bx-show icon-md"></i>
+                                              </a>
+                                               <a href="/Subject/AddSubject?Id=@s.Id&courseId=@ViewBag.CourseId" class="action-btn text-warning">
+                                                  <i class="bx bx-pencil icon-md"></i>
+                                              </a>
+                                              <a href="/Subject/DeleteSubject/@s.Id"
+                                                 onclick="return confirm('Are you sure want to delete this subject?');"
+                                                 class="action-btn text-danger">
+                                                  <i class="bx bx-trash icon-md"></i>
+                                              </a>
+                                          </td>
+                                      </tr>
+                                  }
+                              }
+                              else
+                              {
+                                  <tr>
+                                      <td colspan="9" class="text-center text-muted py-4">
+                                          No subjects found. Please add a subject first.
+                                      </td>
+                                  </tr>
+                              }
+                          </tbody>
+
+
+            </table>
+
+            <div class="d-flex justify-content-between mt-3">
+                <div id="infoText"></div>
+
+                <nav>
+                    <ul class="pagination justify-content-center" id="pagination"></ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+$(function () {
+
+    var rowsPerPage = 10, currentPage = 1;
+    var allRows = [];
+    var sortCol = null, sortDir = 'asc';
+    var totalPages = 1;
+
+    $('#subjectBody tr').each(function () {
+        var cells = $(this).find('td').map(function () {
+            return $(this).text().trim();
+        }).get();
+        allRows.push({ html: $(this).prop('outerHTML'), cells: cells });
+    });
+
+    function renderRows(list) {
+        $('#subjectBody').html(list.map(r => r.html).join(''));
+    }
+
+    // FILTER + SORT + PAGINATION
+    function updateTable() {
+        var search = $('#searchSubject').val().toLowerCase();
+        var status = $('#filterStatus').val().toLowerCase();
+
+        var filtered = allRows.filter(r => {
+            var txt = r.cells.join(' ').toLowerCase();
+            return (!search || txt.includes(search)) &&
+                   (!status || txt.includes(status));
+        });
+
+        // Sorting
+        if (sortCol !== null) {
+            filtered.sort((a, b) => {
+                let A = a.cells[sortCol]?.toLowerCase() || "";
+                let B = b.cells[sortCol]?.toLowerCase() || "";
+                if (A < B) return sortDir === "asc" ? -1 : 1;
+                if (A > B) return sortDir === "asc" ? 1 : -1;
+                return 0;
+            });
+        }
+
+        var total = filtered.length;
+        totalPages = Math.max(1, Math.ceil(total / rowsPerPage));
+        currentPage = Math.min(currentPage, totalPages);
+
+        var start = (currentPage - 1) * rowsPerPage;
+        renderRows(filtered.slice(start, start + rowsPerPage));
+
+        $('#infoText').text(`Showing ${start + 1} to ${Math.min(start + rowsPerPage, total)} of ${total} entries`);
+
+        buildPagination();
+    }
+
+    // Pagination UI
+    function buildPagination() {
+        var $p = $('#pagination').html("");
+
+        $p.append(`
+            <li class="page-item ${currentPage==1?'disabled':''}">
+                <a class="page-link" id="firstPage"><i class="bx bx-chevrons-left"></i></a>
+            </li>
+            <li class="page-item ${currentPage==1?'disabled':''}">
+                <a class="page-link" id="prevPage"><i class="bx bx-chevron-left"></i></a>
+            </li>
+        `);
+
+        var start = Math.max(1, currentPage - 2);
+        var end = Math.min(totalPages, currentPage + 2);
+
+        for (let i = start; i <= end; i++) {
+            $p.append(`
+                <li class="page-item ${i==currentPage?'active':''}">
+                    <a class="page-link page-number" data-page="${i}">${i}</a>
+                </li>
+            `);
+        }
+
+        $p.append(`
+            <li class="page-item ${currentPage==totalPages?'disabled':''}">
+                <a class="page-link" id="nextPage"><i class="bx bx-chevron-right"></i></a>
+            </li>
+            <li class="page-item ${currentPage==totalPages?'disabled':''}">
+                <a class="page-link" id="lastPage"><i class="bx bx-chevrons-right"></i></a>
+            </li>
+        `);
+    }
+
+    // Pagination Click
+    $(document).on("click", ".page-number", function () {
+        currentPage = parseInt($(this).data("page"));
+        updateTable();
+    });
+
+    $(document).on("click", "#firstPage", function () { currentPage = 1; updateTable(); });
+    $(document).on("click", "#prevPage", function () { if (currentPage > 1) { currentPage--; updateTable(); }});
+    $(document).on("click", "#nextPage", function () { if (currentPage < totalPages) { currentPage++; updateTable(); }});
+    $(document).on("click", "#lastPage", function () { currentPage = totalPages; updateTable(); });
+
+    // Sorting
+    $('th.sortable').click(function () {
+        var col = parseInt($(this).data('col'));
+        if (sortCol === col) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+        else { sortCol = col; sortDir = 'asc'; }
+        updateTable();
+    });
+
+    // Filters
+    $('.filter-input').on('keyup change', function () {
+        currentPage = 1;
+        updateTable();
+    });
+
+    // Export CSV
+    $('#exportCsv').click(function () {
+        var csv = [];
+        csv.push($('#subjectTable thead th').map(function () { return $(this).text(); }).get().join(','));
+
+        $('#subjectBody tr').each(function () {
+            var row = $(this).find('td').map(function () {
+                return `"${$(this).text().trim()}"`;
+            }).get().join(',');
+            csv.push(row);
+        });
+
+        var blob = new Blob([csv.join("\n")], { type: "text/csv" });
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = "SubjectList.csv";
+        link.click();
+    });
+
+    // Export PDF
+    $('#exportPdf').click(function () {
+        var win = window.open('', '_blank');
+        win.document.write('<h2>Subject List</h2>' + $('#subjectTable')[0].outerHTML);
+        win.print();
+    });
+
+    updateTable();
+});
+</script>
+}

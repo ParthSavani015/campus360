@@ -1,0 +1,197 @@
+@model Campus360.Models.RoomCreateModel
+
+@{
+    ViewData["Title"] = "Add Classroom";
+}
+
+<style>
+    .required-label::after {
+        content: " *";
+        color: red;
+        font-weight: bold;
+    }
+</style>
+
+
+<div class="row mb-6 gy-6">
+    <div class="col-xl-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">@ViewData["Title"]</h5>
+                <small class="text-body float-end">Classroom Master Form</small>
+            </div>
+
+            <div class="card-body">
+
+                <form asp-action="CreateClassRoom" asp-controller="Settings" method="post">
+
+                    <!-- Active Status -->
+                    <div class="form-check form-switch mb-4">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label">Is Active</label>
+                    </div>
+
+                    <div class="row">
+
+                        <!-- Room Code (Required) -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">Room Code</label>
+                            <input asp-for="RoomCode" class="form-control required-field"
+                                   placeholder="Enter Room Code" />
+                            <span class="text-danger small d-none">Please enter room code</span>
+                        </div>
+
+                        <!-- Room Name -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Room Name</label>
+                            <input asp-for="RoomName" class="form-control"
+                                   placeholder="Enter Room Name" />
+                        </div>
+
+                        <!-- Building Name -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Building Name</label>
+                            <input asp-for="BuildingName" class="form-control"
+                                   placeholder="Enter Building Name" />
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+
+                        <!-- Floor No (Required) -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">Floor No</label>
+                            <input asp-for="FloorNo" type="number"
+                                   class="form-control required-field"
+                                   placeholder="Enter Floor No" />
+                            <span class="text-danger small d-none">Please enter floor number</span>
+                        </div>
+
+                        <!-- Room Category (Required) -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">Room Category</label>
+                            <select asp-for="RoomCategory" class="form-select required-field">
+                                <option value="">-- Select Category --</option>
+                                <option value="1">Classroom</option>
+                                <option value="2">Lab</option>
+                                <option value="3">Seminar Hall</option>
+                                <option value="4">Auditorium</option>
+                                <option value="5">Staff Room</option>
+                                <option value="6">Principle office</option>
+                            </select>
+                            <span class="text-danger small d-none">Please select room category</span>
+                        </div>
+
+                        <!-- Seating Capacity (Required) -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">Seating Capacity</label>
+                            <input asp-for="SeatingCapacity" type="number"
+                                   class="form-control required-field"
+                                   placeholder="Enter Seating Capacity" />
+                            <span class="text-danger small d-none">Please enter seating capacity</span>
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+
+                        <!-- Department (Required) -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">Department</label>
+                            <select asp-for="DepartmentID" class="form-select required-field">
+                                <option value="">-- Select Department --</option>
+                                @foreach (var dept in ViewBag.DepartmentList)
+                                {
+                                    <option value="@dept.Id">@dept.DepartmentName</option>
+                                }
+                            </select>
+                            <span class="text-danger small d-none">Please select department</span>
+                        </div>
+
+                        <!-- Course -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Course</label>
+                            <select asp-for="CourseID" class="form-select">
+                                <option value="">-- Select Course --</option>
+                                @foreach (var course in ViewBag.CourseList)
+                                {
+                                    <option value="@course.Id">@course.CourseName</option>
+                                }
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <!-- Facilities -->
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <div class="form-check">
+                                <input asp-for="HasProjector" class="form-check-input" />
+                                <label asp-for="HasProjector" class="form-check-label">Projector</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <div class="form-check">
+                                <input asp-for="HasAC" class="form-check-input" />
+                                <label asp-for="HasAC" class="form-check-label">Air Conditioner</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <div class="form-check">
+                                <input asp-for="HasSmartBoard" class="form-check-input" />
+                                <label asp-for="HasSmartBoard" class="form-check-label">Smart Board</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <div class="form-check">
+                                <input asp-for="IsShared" class="form-check-input" />
+                                <label asp-for="IsShared" class="form-check-label">Shared Room</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="mt-3 text-end">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-save"></i> Save Classroom
+                        </button>
+
+                        <a href="/Settings/ClassRoomList"
+                           class="btn btn-outline-secondary px-4 ms-2">
+                            <i class="bi bi-arrow-left"></i> Back to List
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $('form').submit(function (e) {
+            let isValid = true;
+
+            $('.required-field').each(function () {
+                let input = $(this);
+                let error = input.next('span');
+
+                if (!input.val()) {
+                    input.addClass('border-danger');
+                    error.removeClass('d-none');
+                    isValid = false;
+                } else {
+                    input.removeClass('border-danger');
+                    error.addClass('d-none');
+                }
+            });
+
+            if (!isValid) e.preventDefault();
+        });
+    </script>
+}

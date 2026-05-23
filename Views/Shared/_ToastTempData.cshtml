@@ -1,0 +1,80 @@
+@* 
+  Toast TempData Handler Partial
+  This partial injects TempData values into the page so JavaScript can read them
+  IMPORTANT: We read and clear all TempData values immediately to prevent them from persisting across page navigations
+*@
+@{
+  // Read all TempData values immediately (this removes them from TempData)
+  var toastType = TempData["ToastType"]?.ToString();
+  var toastMessage = TempData["ToastMessage"]?.ToString();
+  var successMessage = TempData["SuccessMessage"]?.ToString();
+  var errorMessage = TempData["ErrorMessage"]?.ToString();
+  var success = TempData["Success"]?.ToString();
+  var error = TempData["Error"]?.ToString();
+  var message = TempData["Message"]?.ToString();
+  var msg = TempData["msg"]?.ToString();
+  var redirectUrl = TempData["RedirectUrl"]?.ToString();
+
+  // Clear all possible TempData keys to prevent persistence
+  TempData.Remove("ToastType");
+  TempData.Remove("ToastMessage");
+  TempData.Remove("SuccessMessage");
+  TempData.Remove("ErrorMessage");
+  TempData.Remove("Success");
+  TempData.Remove("Error");
+  TempData.Remove("Message");
+  TempData.Remove("msg");
+  TempData.Remove("RedirectUrl");
+
+  // Check if any toast data exists
+  bool hasToastData = !string.IsNullOrEmpty(toastType) ||
+  !string.IsNullOrEmpty(toastMessage) ||
+  !string.IsNullOrEmpty(successMessage) ||
+  !string.IsNullOrEmpty(errorMessage) ||
+  !string.IsNullOrEmpty(success) ||
+  !string.IsNullOrEmpty(error) ||
+  !string.IsNullOrEmpty(message) ||
+  !string.IsNullOrEmpty(msg);
+}
+
+@if (hasToastData)
+{
+  <div style="display: none;">
+    @if (!string.IsNullOrEmpty(toastType))
+    {
+      <span id="temp-data-ToastType">@toastType</span>
+    }
+    @if (!string.IsNullOrEmpty(toastMessage))
+    {
+      <span id="temp-data-ToastMessage">@toastMessage</span>
+    }
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+      <span id="temp-data-SuccessMessage">@successMessage</span>
+    }
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+      <span id="temp-data-ErrorMessage">@errorMessage</span>
+    }
+    @if (!string.IsNullOrEmpty(success))
+    {
+      <span id="temp-data-Success">@success</span>
+    }
+    @if (!string.IsNullOrEmpty(error))
+    {
+      <span id="temp-data-Error">@error</span>
+    }
+    @if (!string.IsNullOrEmpty(message))
+    {
+      <span id="temp-data-Message">@message</span>
+    }
+    @if (!string.IsNullOrEmpty(msg))
+    {
+      <span id="temp-data-msg">@msg</span>
+    }
+    @if (!string.IsNullOrEmpty(redirectUrl))
+    {
+      <span id="temp-data-RedirectUrl">@redirectUrl</span>
+    }
+  </div>
+}

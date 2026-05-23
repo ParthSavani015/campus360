@@ -1,0 +1,210 @@
+@model Campus360.Models.UserMaster
+
+@{
+    bool isEdit = Model != null && Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit User" : "Add User";
+}
+
+<style>
+    .required-label::after {
+        content: " *";
+        color: red;
+        font-weight: bold;
+    }
+</style>
+
+<div class="row mb-6 gy-6">
+    <div class="col-xl-12">
+        <div class="card">
+
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">@ViewData["Title"]</h5>
+                <small class="text-body">User Registration Form</small>
+            </div>
+
+            <div class="card-body">
+                <form asp-action="AddUser" asp-controller="User" method="post" enctype="multipart/form-data">
+
+                    <!-- Hidden fields -->
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="Image" />
+
+                    <!-- IsDelete -->
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" asp-for="IsDelete" />
+                        <label class="form-check-label" asp-for="IsDelete">
+                            Mark as Deleted
+                        </label>
+                    </div>
+
+                    <div class="row">
+
+                        <!-- Full Name -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">Full Name</label>
+                            <input asp-for="Name" class="form-control required-field" placeholder="Enter Full Name" />
+                            <span class="text-danger small d-none">Please enter your name</span>
+                        </div>
+
+                        <!-- Role -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">Role</label>
+                            <select asp-for="RoleId" class="form-control required-field">
+                                <option value="">-- Select Role --</option>
+                                @foreach (var role in ViewBag.Roles)
+                                {
+                                    <option value="@role.Id">@role.RoleName</option>
+                                }
+                            </select>
+                            <span class="text-danger small d-none">Please select role</span>
+                        </div>
+
+                        <!-- Username -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">Username</label>
+                            <input asp-for="Username" class="form-control required-field" autocomplete="off" />
+                            <span class="text-danger small d-none">Please enter username</span>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">Email</label>
+                            <input asp-for="Email" class="form-control required-field" />
+                            <span class="text-danger small d-none">Please enter email</span>
+                        </div>
+
+                        <!-- Mobile -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">Mobile Number</label>
+                            <input asp-for="MoblieNumber" class="form-control required-field" maxlength="10" />
+                            <span class="text-danger small d-none">Please enter mobile number</span>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label @(isEdit ? "" : "required-label")">Password</label>
+                            <input asp-for="Password"
+                                   class="form-control @(isEdit ? "" : "required-field")"
+                                   placeholder="@(isEdit ? "Leave blank to keep same" : "Enter Password")"
+                                   autocomplete="new-password" />
+                            @if (!isEdit)
+                            {
+                                <span class="text-danger small d-none">Please enter password</span>
+                            }
+                        </div>
+
+                        <!-- Address -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Address</label>
+                            <textarea asp-for="Address" class="form-control"></textarea>
+                        </div>
+
+                        <!-- State -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">State</label>
+                            <select asp-for="StateId" class="form-control required-field" id="StateId">
+                                <option value="">-- Select State --</option>
+                                @foreach (var state in ViewBag.States)
+                                {
+                                    <option value="@state.Id">@state.StateName</option>
+                                }
+                            </select>
+                            <span class="text-danger small d-none">Please select state</span>
+                        </div>
+
+                        <!-- City -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">City</label>
+                            <select asp-for="CityId" class="form-control required-field" id="CityId">
+                                <option value="">-- Select City --</option>
+                            </select>
+                            <span class="text-danger small d-none">Please select city</span>
+                        </div>
+
+                        <!-- Pincode -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">Pincode</label>
+                            <input asp-for="Pincode" class="form-control required-field" />
+                            <span class="text-danger small d-none">Please enter pincode</span>
+                        </div>
+
+                        <!-- Image -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Profile Image</label>
+                            <input type="file" class="form-control" name="Image" accept="image/*" />
+
+                            @if (!string.IsNullOrEmpty(Model?.Image))
+                            {
+                                <div class="mt-2">
+                                    <img src="@Model.Image" width="80" class="rounded border" />
+                                </div>
+                            }
+                        </div>
+
+                    </div>
+
+                    <div class="text-end mt-4">
+                        <button type="submit" class="btn btn-primary px-4">
+                            @(isEdit ? "Update User" : "Add User")
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    $('#StateId').change(function () {
+        var stateId = $(this).val();
+        if (stateId) {
+            $.get('/User/GetCitiesByStateId', { stateId: stateId }, function (data) {
+                var city = $('#CityId');
+                city.empty().append('<option value="">-- Select City --</option>');
+                $.each(data, function (i, c) {
+                    city.append('<option value="' + c.id + '">' + c.cityName + '</option>');
+                });
+            });
+        }
+    });
+
+    $('form').submit(function (e) {
+        let isValid = true;
+        $('.required-field').each(function () {
+            let input = $(this);
+            let error = input.next('span');
+            if (!input.val()) {
+                input.addClass('border-danger');
+                error.removeClass('d-none');
+                isValid = false;
+            } else {
+                input.removeClass('border-danger');
+                error.addClass('d-none');
+            }
+        });
+        if (!isValid) e.preventDefault();
+    });
+</script>
+    <script>
+        $(document).ready(function () {
+
+            var stateId = $('#StateId').val();
+            var selectedCityId = '@Model?.CityId';
+
+            if (stateId && selectedCityId) {
+                $.get('/User/GetCitiesByStateId', { stateId: stateId }, function (data) {
+                    var city = $('#CityId');
+                    city.empty().append('<option value="">-- Select City --</option>');
+
+                    $.each(data, function (i, c) {
+                        var selected = c.id == selectedCityId ? 'selected' : '';
+                        city.append('<option value="' + c.id + '" ' + selected + '>' + c.cityName + '</option>');
+                    });
+                });
+            }
+        });
+    </script>
+
+}

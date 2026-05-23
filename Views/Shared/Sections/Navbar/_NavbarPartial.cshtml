@@ -1,0 +1,336 @@
+@* ! Brand demo (display only for navbar-full and hide on below xl) *@
+@if (ViewData["navbarFull"] != null)
+{
+  <div class="navbar-brand app-brand demo d-none d-xl-flex py-0 me-4">
+    <a asp-controller="Dashboards" asp-action="Index" class="app-brand-link gap-2">
+      <span class="app-brand-logo demo">
+        @await Html.PartialAsync("../_Partials/_Macros")
+      </span>
+      <span class="app-brand-text demo menu-text fw-bold text-heading">@TempData.Peek("appName")</span>
+    </a>
+
+    @* ! Display menu close icon only for horizontal-menu with navbar-full *@
+    @if (Convert.ToBoolean(@TempData.Peek("menuHorizontal")).ToString() == "True")
+    {
+      <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-xl-none">
+        <i class="icon-base bx bx-chevron-left d-flex align-items-center justify-content-center"></i>
+      </a>
+    }
+  </div>
+}
+
+@* ! Not required for layout-without-menu *@
+@if (ViewData["navbarHideToggle"] == null)
+{
+  <div class="layout-menu-toggle navbar-nav align-items-xl-center me-4 me-xl-0 d-xl-none">
+    <a class="nav-item nav-link px-0 me-xl-6" href="javascript:void(0)">
+      <i class="icon-base bx bx-menu bx-md"></i>
+    </a>
+  </div>
+}
+
+
+<div class="navbar-nav-right d-flex align-items-center justify-content-end" id="navbar-collapse">
+
+  <!-- Search -->
+  <div class="navbar-nav align-items-center me-auto">
+    <div class="nav-item d-flex align-items-center">
+      <span class="w-px-22 h-px-22"><i class="icon-base bx bx-search icon-md"></i></span>
+      <input type="text" class="form-control border-0 shadow-none ps-1 ps-sm-2 d-md-block d-none"
+        placeholder="Search..." aria-label="Search..." />
+    </div>
+  </div>
+  <!-- /Search -->
+
+
+
+  <ul class="navbar-nav flex-row align-items-center ms-md-auto">
+    <!-- Place this tag where you want the button to render. -->
+    <li class="nav-item lh-1 me-4">
+      <a class="github-button"
+        href="https://github.com/themeselection/sneat-bootstrap-html-aspnet-core-mvc-admin-template-free"
+        data-icon="octicon-star" data-size="large" data-show-count="true"
+        aria-label="Star themeselection/sneat-html-admin-template-free on GitHub">Star</a>
+    </li>
+
+    <!-- Chat Notification -->
+    <li class="nav-item me-3">
+      <a class="nav-link position-relative" asp-controller="Chat" asp-action="ChatUser" style="padding: 0.5rem;">
+        <i class="icon-base bx bx-chat icon-md"></i>
+        <span class="badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle" 
+              id="chatNotificationBadge" 
+              style="display: none; font-size: 0.65rem; padding: 0.25em 0.5em;">
+          0
+        </span>
+      </a>
+    </li>
+
+    <!-- User -->
+    @inject IHttpContextAccessor HttpContextAccessor
+    @inject IConfiguration Configuration
+    @using Campus360.Classes
+    @using System.Data
+    @{
+      var userName = "Guest User";
+      var userImage = "";
+      var roleName = "User";
+      var initials = "";
+      var avatarColor = "bg-primary";
+
+      // Get UserId and RoleId from session
+      int? userId = HttpContextAccessor.HttpContext?.Session.GetInt32("UserId");
+      string roleIdStr = HttpContextAccessor.HttpContext?.Session.GetString("RoleId") ?? "";
+
+      if (userId != null && userId > 0)
+      {
+        try
+        {
+          // Query database to get user info
+          var db = new MySQLDB(Configuration);
+          string query = "SELECT Id, Name, Image, RoleId FROM user_master WHERE Id = ?1 AND IsDelete = 0";
+          var param = db.Params(userId);
+          DataTable dt = db.GetData(query, param);
+
+          if (dt.Rows.Count > 0)
+          {
+            var row = dt.Rows[0];
+            userName = row["Name"].ToString();
+            userImage = row["Image"] == DBNull.Value ? "" : row["Image"].ToString();
+
+            // Get RoleId from database or session
+            int roleId = 0;
+            if (row["RoleId"] != DBNull.Value)
+            {
+              roleId = Convert.ToInt32(row["RoleId"]);
+            }
+            else if (!string.IsNullOrEmpty(roleIdStr) && int.TryParse(roleIdStr, out int sessionRoleId))
+            {
+              roleId = sessionRoleId;
+            }
+
+            // Get RoleName from role_master table
+            if (roleId > 0)
+            {
+              try
+              {
+                string roleQuery = "SELECT RoleName FROM role_master WHERE Id = ?1 AND IsActive = 1";
+                var roleParam = db.Params(roleId);
+                DataTable roleDt = db.GetData(roleQuery, roleParam);
+                if (roleDt.Rows.Count > 0)
+                {
+                  roleName = roleDt.Rows[0]["RoleName"].ToString();
+                }
+              }
+              catch
+              {
+                roleName = "User";
+              }
+            }
+          }
+        }
+        catch
+        {
+          // If query fails, use session data as fallback
+          userName = HttpContextAccessor.HttpContext?.Session.GetString("Username") ?? "Guest User";
+          userImage = HttpContextAccessor.HttpContext?.Session.GetString("UserImage") ?? "";
+        }
+      }
+
+      if (!string.IsNullOrEmpty(userName) && userName != "Guest User")
+      {
+        // Generate initials (e.g., "Parth Savani" -> "PS", "Mohit" -> "MO")
+        var nameParts = userName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (nameParts.Length >= 2)
+        {
+          initials = (nameParts[0][0].ToString() + nameParts[1][0].ToString()).ToUpper();
+        }
+        else if (nameParts.Length == 1 && nameParts[0].Length >= 2)
+        {
+          initials = nameParts[0].Substring(0, 2).ToUpper();
+        }
+        else if (nameParts.Length == 1 && nameParts[0].Length == 1)
+        {
+          initials = nameParts[0].ToUpper();
+        }
+
+        // Generate consistent color based on name hash
+        int colorIndex = Math.Abs(userName.GetHashCode()) % 6;
+        string[] bgColors = { "bg-primary", "bg-success", "bg-danger", "bg-warning", "bg-info", "bg-secondary" };
+        avatarColor = bgColors[colorIndex];
+      }
+
+      // Fix image path if it exists
+      string imageUrl = "";
+      if (!string.IsNullOrEmpty(userImage))
+      {
+        imageUrl = userImage.StartsWith("/") ? "~" + userImage : "~/User/" + userImage;
+      }
+    }
+
+    <li class="nav-item navbar-dropdown dropdown-user dropdown">
+      <a class="nav-link dropdown-toggle hide-arrow p-0" href="javascript:void(0);" id="dropdownUser" role="button"
+        data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false" style="cursor: pointer;">
+        <div class="avatar avatar-online" style="pointer-events: none;">
+          @if (!string.IsNullOrEmpty(userImage))
+          {
+            <img src="@Url.Content(imageUrl)" alt="@userName" class="w-px-40 h-auto rounded-circle" />
+          }
+          else
+          {
+            <div
+              class="rounded-circle @avatarColor text-white d-flex align-items-center justify-content-center w-px-40 h-px-40"
+              style="font-weight: 600; font-size: 14px;">
+              @initials
+            </div>
+          }
+        </div>
+      </a>
+      <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownUser" id="userDropdownMenu">
+        <li>
+          <a class="dropdown-item" href="javascript:void(0);">
+            <div class="d-flex">
+              <div class="flex-shrink-0 me-3">
+                <div class="avatar avatar-online">
+                  @if (!string.IsNullOrEmpty(userImage))
+                  {
+                    <img src="@Url.Content(imageUrl)" alt="@userName" class="w-px-40 h-auto rounded-circle" />
+                  }
+                  else
+                  {
+                    <div
+                      class="rounded-circle @avatarColor text-white d-flex align-items-center justify-content-center w-px-40 h-px-40"
+                      style="font-weight: 600; font-size: 14px;">
+                      @initials
+                    </div>
+                  }
+                </div>
+              </div>
+              <div class="flex-grow-1">
+                <h6 class="mb-0">@userName</h6>
+                <small class="text-body-secondary">@roleName</small>
+              </div>
+            </div>
+          </a>
+        </li>
+        <li>
+          <div class="dropdown-divider my-1"></div>
+        </li>
+        <li>
+         <a class="dropdown-item" asp-controller="User" asp-action="UserProfile" asp-route-id="@Context.Session.GetInt32("UserId")"><i class="icon-base bx bx-user icon-md me-3"></i> <span>Profile</span></a>
+        </li>
+        <li>
+          <div class="dropdown-divider my-1"></div>
+        </li>
+        <li>
+          <a class="dropdown-item text-danger" asp-controller="Auth" asp-action="Logout">
+            <i class="icon-base bx bx-power-off icon-md me-3 text-danger"></i>
+            <span>Log Out</span>
+          </a>
+        </li>
+      </ul>
+    </li>
+    <!--/ User -->
+
+  </ul>
+</div>
+
+<script>
+  // Initialize Bootstrap dropdown manually
+  document.addEventListener('DOMContentLoaded', function () {
+    const dropdownToggle = document.getElementById('dropdownUser');
+    const dropdownMenu = document.getElementById('userDropdownMenu');
+
+    if (!dropdownToggle || !dropdownMenu) {
+      return;
+    }
+
+    // Check if Bootstrap is loaded and initialize
+    if (typeof bootstrap !== 'undefined' && bootstrap.Dropdown) {
+      try {
+        // Initialize Bootstrap Dropdown
+        new bootstrap.Dropdown(dropdownToggle, {
+          autoClose: true,
+          boundary: 'viewport'
+        });
+      } catch (error) {
+        console.error('Bootstrap Dropdown error:', error);
+        initManualDropdown();
+      }
+    } else {
+      // Bootstrap not available, use manual dropdown
+      initManualDropdown();
+    }
+
+    function initManualDropdown() {
+      // Remove data-bs-toggle to prevent conflicts
+      dropdownToggle.removeAttribute('data-bs-toggle');
+
+      // Add click handler for manual toggle
+      dropdownToggle.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const isShown = dropdownMenu.classList.contains('show');
+
+        // Close all other dropdowns first
+        document.querySelectorAll('.dropdown-menu.show').forEach(function (menu) {
+          if (menu !== dropdownMenu) {
+            menu.classList.remove('show');
+            const toggle = document.querySelector('[aria-expanded="true"]');
+            if (toggle) {
+              toggle.setAttribute('aria-expanded', 'false');
+            }
+          }
+        });
+
+        // Toggle this dropdown
+        if (isShown) {
+          dropdownMenu.classList.remove('show');
+          dropdownToggle.setAttribute('aria-expanded', 'false');
+        } else {
+          dropdownMenu.classList.add('show');
+          dropdownToggle.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', function (e) {
+        if (!dropdownToggle.contains(e.target) && !dropdownMenu.contains(e.target)) {
+          dropdownMenu.classList.remove('show');
+          dropdownToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    // ✅ UPDATE CHAT NOTIFICATION BADGE IN NAVBAR
+    function updateChatNotificationBadge() {
+      fetch('/Chat/GetUnreadCount')
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            const badge = document.getElementById('chatNotificationBadge');
+            if (badge) {
+              if (data.count > 0) {
+                badge.textContent = data.count > 99 ? '99+' : data.count;
+                badge.style.display = 'block';
+              } else {
+                badge.style.display = 'none';
+              }
+            }
+          }
+        })
+        .catch(err => console.error("Error loading unread count:", err));
+    }
+
+    // Update badge on page load and every 30 seconds
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function() {
+        updateChatNotificationBadge();
+        setInterval(updateChatNotificationBadge, 30000);
+      });
+    } else {
+      updateChatNotificationBadge();
+      setInterval(updateChatNotificationBadge, 30000);
+    }
+  });
+</script>

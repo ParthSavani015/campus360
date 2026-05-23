@@ -1,0 +1,524 @@
+@model Campus360.Models.FacultySubjectAssignViewModel
+@{
+    ViewData["container"] = "container-fluid";
+}
+
+@section Styles {
+    <style>
+        /* ───────── Select2 Multi-Select – Modern Chip UI ───────── */
+
+        /* Container / input area */
+        .select2-container--default .select2-selection--multiple {
+            border: 1.5px solid #c5cae9 !important;
+            border-radius: 10px !important;
+            padding: 6px 8px !important;
+            min-height: 48px !important;
+            background: #fff !important;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .select2-container--default.select2-container--focus .select2-selection--multiple,
+        .select2-container--default.select2-container--open .select2-selection--multiple {
+            border-color: #6366f1 !important;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, .15) !important;
+        }
+
+        /* ── Chip (selected tag) ── */
+        .select2-container--default .select2-selection--multiple .select2-selection__choice {
+            background: #eef2ff !important;
+            border: 1px solid #c7d2fe !important;
+            border-radius: 20px !important;
+            padding: 3px 10px 3px 4px !important;
+            margin: 3px 4px 3px 0 !important;
+            display: inline-flex !important;
+            align-items: center;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #312e81;
+            line-height: 1;
+            gap: 4px;
+        }
+
+        /* × remove button inside chip */
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+            order: 2;               /* move × to the right */
+            color: #6366f1 !important;
+            font-size: 16px;
+            font-weight: 700;
+            margin-left: 4px;
+            margin-right: 0;
+            border: none !important;
+            background: transparent !important;
+            cursor: pointer;
+            padding: 0 2px;
+            line-height: 1;
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+            color: #e11d48 !important;
+        }
+
+        /* Search input inside the tag area */
+        .select2-container--default .select2-selection--multiple .select2-search__field {
+            margin-top: 4px !important;
+            font-size: 14px;
+        }
+
+        /* ── Dropdown panel ── */
+        .select2-dropdown {
+            border: 1.5px solid #c5cae9 !important;
+            border-radius: 10px !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .12) !important;
+            overflow: hidden;
+            margin-top: 4px !important;
+        }
+
+        .select2-results__options {
+            max-height: 280px !important;
+            padding: 4px 0 !important;
+        }
+
+        /* Each option row */
+        .select2-container--default .select2-results__option {
+            padding: 8px 14px !important;
+            transition: background .15s;
+        }
+
+        /* Hover / keyboard-highlighted */
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background: #eef2ff !important;
+            color: #1e1b4b !important;
+        }
+
+        .select2-container--default .select2-results__option--highlighted[aria-selected] .faculty-email {
+            color: #6366f1 !important;
+        }
+
+        /* Already-selected row */
+        .select2-container--default .select2-results__option[aria-selected="true"] {
+            background: #e8eaf6 !important;
+            color: #1e1b4b;
+        }
+
+        /* Search box inside dropdown */
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            border: 1px solid #e0e0e0 !important;
+            border-radius: 8px !important;
+            padding: 8px 12px !important;
+            font-size: 14px;
+        }
+
+        /* Fix for select2 within modal */
+        .select2-container {
+            z-index: 2050 !important;
+        }
+
+        /* Faculty dropdown helper classes */
+        .faculty-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .faculty-avatar-initials {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .faculty-name {
+            font-weight: 600;
+            font-size: 14.5px;
+            color: #1e1b4b;
+            line-height: 1.25;
+        }
+
+        .faculty-email {
+            font-size: 12.5px;
+            color: #6b7280;
+            line-height: 1.25;
+            margin-top: 1px;
+        }
+
+        /* Chip avatar (smaller) */
+        .chip-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .chip-avatar-initials {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+    </style>
+}
+
+<!-- 🔹 Assign Button -->
+<div class="d-flex justify-content-end mb-3">
+    <button type="button"
+            class="btn btn-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#assignModal">
+        Assign Subject
+    </button>
+</div>
+
+
+<!-- 🔹 Assign Modal -->
+<div class="modal fade" id="assignModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Assign Subject to Faculty</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form asp-action="FacultySubjectAssign" method="post">
+
+                <div class="modal-body">
+                    <div class="row g-3">
+
+                        <!-- Faculty -->
+                        <div class="col-md-4">
+                            <label class="form-label">Faculty</label>
+                          <select asp-for="Mapping.FacultyIDs" class="form-select select2" multiple="multiple" required>
+                                @foreach (var item in ViewBag.FacultyList)
+                                {
+                                    <option value="@item.Id" data-name="@item.Name" data-email="@item.Email" data-image="@item.Image">@item.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Course -->
+                        <div class="col-md-4">
+                            <label class="form-label">Course</label>
+                            <select asp-for="Mapping.CourseID"
+                                    id="courseDropdown"
+                                    class="form-select"
+                                    required>
+                                <option value="">-- Select Course --</option>
+                                @foreach (var item in ViewBag.CourseList)
+                                {
+                                    <option value="@item.Id">@item.CourseName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Subject -->
+                        <div class="col-md-4">
+                            <label class="form-label">Subject</label>
+                            <select asp-for="Mapping.SubjectID"
+                                    id="subjectDropdown"
+                                    class="form-select"
+                                    required>
+                                <option value="">-- Select Subject --</option>
+                            </select>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+                        Close
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        Save
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+
+<!-- 🔹 Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Faculty Subject</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form asp-action="EditFacultySubject" method="post">
+
+                <input type="hidden" id="editMappingId" name="Mapping.Id" />
+
+                <div class="modal-body">
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label class="form-label">Faculty</label>
+                            <select id="editFacultyId"
+                                    name="Mapping.FacultyID"
+                                    class="form-select"
+                                    required>
+                                @foreach (var item in ViewBag.FacultyList)
+                                {
+                                    <option value="@item.Id">@item.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Course</label>
+                            <select id="editCourseId"
+                                    name="Mapping.CourseID"
+                                    class="form-select"
+                                    required>
+                                @foreach (var item in ViewBag.CourseList)
+                                {
+                                    <option value="@item.Id">@item.CourseName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Subject</label>
+                            <select id="editSubjectId"
+                                    name="Mapping.SubjectID"
+                                    class="form-select"
+                                    required>
+                                @foreach (var item in ViewBag.SubjectList)
+                                {
+                                    <option value="@item.Id">@item.SubjectName</option>
+                                }
+                            </select>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+                        Close
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        Update
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+
+<!-- 🔹 Listing Card -->
+<div class="card mt-4">
+
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Faculty – Subject List</h5>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Faculty</th>
+                    <th>Course</th>
+                    <th>Subject Code</th>
+                    <th>Subject</th>
+                    <th>Semester</th>
+                    <th>Status</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.FacultySubjectList != null && Model.FacultySubjectList.Any())
+                {
+                    int srNo = 1;
+                    foreach (var item in Model.FacultySubjectList)
+                    {
+                        <tr>
+                            <td>@(srNo++)</td>
+                            <td>@item.FacultyName</td>
+                            <td>@item.CourseName</td>
+                            <td><span class="badge bg-label-primary">@item.SubjectCode</span></td>
+                            <td>@item.SubjectName</td>
+                            <td>@item.SemesterName</td>
+
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge bg-label-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-label-danger">Inactive</span>
+                                }
+                            </td>
+
+                            <td class="text-center">
+                                <a href="javascript:void(0);"
+                                   onclick="confirmDelete({ id: @item.Id, url: '@Url.Action("DeleteFacultySubject", "Settings")' })"
+                                   class="text-danger ms-2"
+                                   title="Delete">
+                                    <i class="icon-base bx bx-trash"></i>
+                                </a>
+                            </td>
+
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            No subject assigned
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+@section PageScripts {
+    <!-- Select2 JS – must load here (after vendor jQuery) to register on the correct $ -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        document.getElementById("courseDropdown")
+            .addEventListener("change", function () {
+
+                var courseId = this.value;
+                if (!courseId) return;
+
+                fetch('@Url.Action("GetSubjectByCourse", "Subject")?courseId=' + courseId)
+                    .then(res => {
+                        if (!res.ok) throw new Error("Network response was not ok");
+                        return res.json();
+                    })
+                    .then(data => {
+
+                        var subjectDropdown = document.getElementById("subjectDropdown");
+                        subjectDropdown.innerHTML = '<option value="">-- Select Subject --</option>';
+
+                        data.forEach(function (item) {
+                            subjectDropdown.innerHTML +=
+                                `<option value="${item.id}">
+                                    ${item.subjectName}
+                                </option>`;
+                        });
+                    })
+                    .catch(error => {
+                        console.error("Error loading subjects:", error);
+                    });
+            });
+    </script>
+
+    <script>
+        $(document).ready(function () {
+
+            /* ── colour palette for initial-based avatars ── */
+            var avatarPalette = ['#6366f1', '#10b981', '#f43f5e', '#f59e0b', '#06b6d4', '#8b5cf6'];
+
+            function getInitials(name) {
+                var parts = name.split(' ');
+                var initials = '';
+                for (var i = 0; i < parts.length && i < 2; i++) {
+                    if (parts[i].length > 0) initials += parts[i].charAt(0);
+                }
+                return (initials || 'U').toUpperCase();
+            }
+
+            function hashColor(name) {
+                var hash = 0;
+                for (var i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+                return avatarPalette[Math.abs(hash) % avatarPalette.length];
+            }
+
+            /* ── Build avatar HTML (dropdown size vs chip size) ── */
+            function buildAvatar(name, image, size) {
+                size = size || 'lg';  // 'lg' for dropdown, 'sm' for chip
+                var cls   = size === 'sm' ? 'chip-avatar' : 'faculty-avatar';
+                var clsIn = size === 'sm' ? 'chip-avatar-initials' : 'faculty-avatar-initials';
+
+                if (image && typeof image === 'string' && image.trim() !== '') {
+                    var src = image.indexOf('/') === 0 ? image : ('/User/' + image);
+                    return '<img src="' + src + '" class="' + cls + '" alt="" />';
+                }
+                var bg = hashColor(name);
+                return '<div class="' + clsIn + '" style="background:' + bg + '">' + getInitials(name) + '</div>';
+            }
+
+            /* ── Dropdown row template ── */
+            function formatFaculty(faculty) {
+                if (!faculty.id) return faculty.text;
+
+                var $el   = $(faculty.element);
+                var name  = $el.data('name')  || faculty.text || 'User';
+                var email = $el.data('email') || '';
+                var image = $el.data('image');
+
+                return $(
+                    '<div style="display:flex;align-items:center;gap:12px;padding:4px 0">' +
+                        buildAvatar(name, image, 'lg') +
+                        '<div>' +
+                            '<div class="faculty-name">' + name + '</div>' +
+                            (email ? '<div class="faculty-email">' + email + '</div>' : '') +
+                        '</div>' +
+                    '</div>'
+                );
+            }
+
+            /* ── Chip (selection) template ── */
+            function formatFacultySelection(faculty) {
+                if (!faculty.id) return faculty.text;
+
+                var $el   = $(faculty.element);
+                var name  = $el.data('name') || faculty.text || 'User';
+                var image = $el.data('image');
+
+                return $(
+                    '<span style="display:inline-flex;align-items:center;gap:5px">' +
+                        buildAvatar(name, image, 'sm') +
+                        '<span style="line-height:24px">' + name + '</span>' +
+                    '</span>'
+                );
+            }
+
+            /* ── Initialise Select2 ── */
+            $('.select2').select2({
+                placeholder: "Search & select faculty…",
+                allowClear: true,
+                width: '100%',
+                dropdownParent: $('#assignModal'),
+                templateResult: formatFaculty,
+                templateSelection: formatFacultySelection,
+                escapeMarkup: function (m) { return m; }
+            });
+
+        });
+    </script>
+}

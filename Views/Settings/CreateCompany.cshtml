@@ -1,0 +1,177 @@
+@model Campus360.Models.CompanyBasicModel
+
+@{
+    ViewData["Title"] = "Add Company";
+}
+
+<style>
+    .required-label::after {
+        content: " *";
+        color: red;
+        font-weight: bold;
+    }
+</style>
+
+<div class="row mb-6 gy-6">
+    <div class="col-xl-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Add Company</h5>
+                <small class="text-body float-end">Company Profile Setup</small>
+            </div>
+
+            <div class="card-body">
+                <form asp-action="CreateCompany" asp-controller="Settings" method="post">
+
+                    <!-- Active -->
+                    <div class="form-check form-switch mb-4">
+                        <input asp-for="IsActive" class="form-check-input" checked />
+                        <label asp-for="IsActive" class="form-check-label">Is Active</label>
+                    </div>
+
+                    <div class="row">
+
+                        <!-- Company Name -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">Company Name</label>
+                            <input asp-for="CompanyName" class="form-control required-field" placeholder="Enter School / College / Classes Name" />
+                            <span class="text-danger small d-none">Please enter company name</span>
+                        </div>
+
+                        <!-- Company Type -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">Company Type</label>
+                            <select asp-for="CompanyTypeId" class="form-select required-field">
+                                <option value="">-- Select Company Type --</option>
+                                @foreach (var type in ViewBag.CompanyTypes)
+                                {
+                                    <option value="@type.Id">@type.CompanyTypeName</option>
+                                }
+                            </select>
+                            <span class="text-danger small d-none">Please select company type</span>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">Email</label>
+                            <input asp-for="Email" type="email" class="form-control required-field" placeholder="Enter Email" />
+                            <span class="text-danger small d-none">Please enter email</span>
+                        </div>
+
+                        <!-- Website (Optional) -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Website URL</label>
+                            <input asp-for="WebsiteUrl" class="form-control" placeholder="https://example.com" />
+                        </div>
+
+                        <!-- Principal -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">Principal / Director Name</label>
+                            <input asp-for="PrincipalName" class="form-control required-field" placeholder="Enter Principal Name" />
+                            <span class="text-danger small d-none">Please enter principal name</span>
+                        </div>
+
+                        <!-- GST (Optional) -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">GST No</label>
+                            <input asp-for="GSTNo" class="form-control" placeholder="Enter GST Number" />
+                        </div>
+
+                        <!-- State -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">State</label>
+                            <select asp-for="StateId" class="form-select required-field" id="StateId">
+                                <option value="">-- Select State --</option>
+                                @foreach (var state in ViewBag.States)
+                                {
+                                    <option value="@state.Id">@state.StateName</option>
+                                }
+                            </select>
+                            <span class="text-danger small d-none">Please select state</span>
+                        </div>
+
+                        <!-- City -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-label">City</label>
+                            <select asp-for="CityId" class="form-select required-field" id="CityId">
+                                <option value="">-- Select City --</option>
+                            </select>
+                            <span class="text-danger small d-none">Please select city</span>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label required-label">Address</label>
+                            <textarea asp-for="Address" class="form-control required-field" placeholder="Enter Address"></textarea>
+                            <span class="text-danger small d-none">Please enter address</span>
+                        </div>
+
+                    </div> <!-- row -->
+
+                    <!-- Buttons -->
+                    <div class="mt-4 text-end">
+                        <button type="submit" class="btn btn-primary px-4">
+                            Save Company
+                        </button>
+                        <a href="/Settings/CompanyProfile" class="btn btn-outline-secondary ms-2">
+                            Back
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $('form').submit(function (e) {
+        let isValid = true;
+
+        $('.required-field').each(function () {
+            let input = $(this);
+            let error = input.next('span');
+
+            if (!input.val()) {
+                input.addClass('border-danger');
+                error.removeClass('d-none');
+                isValid = false;
+            } else {
+                input.removeClass('border-danger');
+                error.addClass('d-none');
+            }
+        });
+
+        if (!isValid) {
+            e.preventDefault();
+        }
+    });
+</script>
+
+
+<script>
+    $("#StateId").change(function () {
+        var stateId = $(this).val();
+
+        $("#CityId").empty();
+        $("#CityId").append('<option value="">-- Select City --</option>');
+
+        if (stateId !== "") {
+            $.ajax({
+                url: '/User/GetCitiesByStateId',
+                type: 'GET',
+                data: { stateId: stateId },
+                success: function (data) {
+                    $.each(data, function (i, city) {
+                        $("#CityId").append(
+                            '<option value="' + city.id + '">' + city.cityName + '</option>'
+                        );
+                    });
+                }
+            });
+        }
+    });
+</script>

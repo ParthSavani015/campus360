@@ -1,0 +1,241 @@
+@{
+    ViewData["Title"] = "Add Enquiry";
+}
+
+<div class="row mb-6 gy-6">
+    <div class="col-xl-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Add Enquiry</h5>
+                <small class="text-body float-end">Enquiry Master Form</small>
+            </div>
+
+            <div class="card-body">
+                <form asp-action="CreateEnquiry" asp-controller="Enquriy" method="post">
+
+                    <!-- Is Active -->
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="IsActive" name="IsActive" checked>
+                        <label class="form-check-label">Is Active</label>
+                    </div>
+
+                    <!-- ============ ROW 1 (4 FIELDS) ============ -->
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Student Name</label>
+                            <input type="text" class="form-control" name="StudentName" placeholder="Enter Student Name" />
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Mobile Number</label>
+                            <input type="text" class="form-control" name="StudentMobileNo" placeholder="Enter Mobile No" />
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="Email" placeholder="Enter Email" />
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" name="DOB" />
+                        </div>
+                    </div>
+
+                    <!-- ============ ROW 2 (4 FIELDS) ============ -->
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Gender</label>
+                            <select class="form-control" name="GenderId">
+                                <option value="">-- Select Gender --</option>
+                                <option value="1">Male</option>
+                                <option value="2">Female</option>
+                                <option value="3">Other</option>
+                            </select>
+                        </div>
+
+                        <!-- State -->
+                     <div class="col-md-3 mb-3">
+                         <label class="form-label" for="StateId">State</label>
+                         <select class="form-control" id="StateId" name="StateId" required>
+                             <option value="">-- Select State --</option>
+                             @foreach (var state in ViewBag.States)
+                             {
+                                 <option value="@state.Id">@state.StateName</option>
+                             }
+                         </select>
+                     </div>
+
+                      <!-- City -->
+                      <div class="col-md-3 mb-3">
+                          <label class="form-label" for="CityId">City</label>
+                          <select class="form-control" id="CityId" name="CityId" required>
+                              <option value="">-- Select City --</option>
+                              <!-- Cities will load dynamically -->
+                          </select>
+                      </div>
+
+             
+          
+                       
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Academic Year</label>
+                            <select class="form-control" name="AcademicYearId">
+                                <option value="">-- Select Year --</option>
+                                <option value="1">2024-25</option>
+                                <option value="2">2025-26</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- ============ ROW 3 (4 FIELDS) ============ -->
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Department</label>
+                            <select class="form-control" name="DepartmentId">
+                                <option value="">-- Select Department --</option>
+                                <option value="1">Computer</option>
+                                <option value="2">IT</option>
+                                <option value="3">EC</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Previous Education</label>
+                            <input type="text" class="form-control" name="PreviousEducation" placeholder="Enter Previous Education" />
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Passing Year</label>
+                            <input type="text" class="form-control" name="PassingYear" placeholder="Enter Passing Year" />
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Enquiry Date</label>
+                            <input type="date" class="form-control" name="EnquiryDate" />
+                        </div>
+                    </div>
+
+                    <!-- ============ ROW 4 (4 FIELDS) ============ -->
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Enquiry Source</label>
+                            <select class="form-control" name="EnquirySourceId">
+                                <option value="">-- Select Source --</option>
+                                <option value="1">Google</option>
+                                <option value="2">Facebook</option>
+                                <option value="3">Friend</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Reference Name</label>
+                            <input type="text" class="form-control" name="ReferanceName" placeholder="Enter Reference Name" />
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Enquiry Status</label>
+                            <select class="form-control" name="EnquiryStatusId">
+                                <option value="">-- Select Status --</option>
+                                <option value="1">Pending</option>
+                                <option value="2">Confirmed</option>
+                                <option value="3">Cancelled</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Address</label>
+                            <input type="text" class="form-control" name="Address" placeholder="Enter Address" />
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <h5>Parent Details</h5>
+
+                    <!-- ============ ROW 5 (4 FIELDS) ============ -->
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Father Name</label>
+                            <input type="text" class="form-control" name="FatherName" />
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Father Work</label>
+                            <input type="text" class="form-control" name="FatherWork" />
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Father Mobile</label>
+                            <input type="text" class="form-control" name="FatherMobile" />
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Father Email</label>
+                            <input type="email" class="form-control" name="FatherEmail" />
+                        </div>
+                    </div>
+
+                    <!-- ============ ROW 6 (4 FIELDS) ============ -->
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Mother Name</label>
+                            <input type="text" class="form-control" name="MotherName" />
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Mother Work</label>
+                            <input type="text" class="form-control" name="MotherWork" />
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Mother Email</label>
+                            <input type="email" class="form-control" name="MotherEmail" />
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Remarks</label>
+                            <input type="text" class="form-control" name="Remarks" placeholder="Enter Remarks" />
+                        </div>
+                    </div>
+
+                    <div class="mt-3 text-end">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-save"></i> Save Enquiry
+                        </button>
+                        <a href="/Enquriy/EnquiryList" class="btn btn-outline-secondary px-4 ms-2">
+                            <i class="bi bi-arrow-left"></i> Back to List
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+  $(document).ready(function () {
+    $('#StateId').change(function () {
+      var stateId = $(this).val();
+      if (stateId) {
+        $.ajax({
+          url: '/User/GetCitiesByStateId',
+          type: 'GET',
+          data: { stateId: stateId },
+          success: function (data) {
+            var cityDropdown = $('#CityId');
+            cityDropdown.empty().append('<option value="">-- Select City --</option>');
+            $.each(data, function (i, city) {
+              cityDropdown.append('<option value="' + city.id + '">' + city.cityName + '</option>');
+            });
+          }
+        });
+      }
+    });
+  });
+</script>
+}

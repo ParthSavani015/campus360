@@ -1,0 +1,578 @@
+@model Campus360.Models.CompanyBasicModel
+
+@{
+    ViewData["Title"] = "Company Profile";
+    string existingStamp = "";
+    string existingSignature = "";
+    int stampId = 0;
+    
+    if (ViewBag.PrincipalStamp != null && ViewBag.PrincipalStamp.Rows != null && ViewBag.PrincipalStamp.Rows.Count > 0)
+    {
+        var row = ViewBag.PrincipalStamp.Rows[0];
+        object stampObj = row["Stamp"];
+        object signObj = row["Signature"];
+        object idObj = row["Id"];
+        existingStamp = Convert.IsDBNull(stampObj) ? "" : stampObj.ToString();
+        existingSignature = Convert.IsDBNull(signObj) ? "" : signObj.ToString();
+        stampId = Convert.IsDBNull(idObj) ? 0 : Convert.ToInt32(idObj);
+    }
+}
+
+<link rel="stylesheet" href="~/css/CompanyProfile.css">
+
+<div class="row g-4">
+
+    <!-- LEFT PROFILE CARD -->
+    <div class="col-xl-4 col-lg-5">
+        <div class="card profile-card h-100">
+            <div class="card-body text-center p-4">
+
+                <!-- Avatar -->
+                <div class="mb-3 text-center">
+                  @if (!string.IsNullOrEmpty(Model.CompanyLogo))
+                    {
+                        <div class="logo-wrapper mx-auto">
+                            <img src="@Url.Content(Model.CompanyLogo)"
+                                 alt="Company Logo"
+                                 class="company-logo" />
+                        </div>
+                    }
+
+                    else
+                    {
+                        <div class="profile-avatar text-white d-flex align-items-center justify-content-center mx-auto fw-bold">
+                            @Model.CompanyName.Substring(0, 1).ToUpper()
+                        </div>
+                    }
+                </div>
+
+
+                <h4 class="fw-bold mb-2">@Model.CompanyName</h4>
+                <span class="status-badge active">
+                    <i class="bi bi-check-circle me-1"></i> Active
+                </span>
+
+                <!-- Stats -->
+                <div class="row mt-4 g-3">
+                    <div class="col-6">
+                        <div class="stat-item done d-flex align-items-center gap-3">
+                            <div class="icon">
+                                <i class="bi bi-check2-all"></i>
+                            </div>
+                            <div class="text-start">
+                                <h5 class="fw-bold mb-0">1.23k</h5>
+                                <small class="text-muted">Students</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-item project d-flex align-items-center gap-3">
+                            <div class="icon">
+                                <i class="bi bi-grid"></i>
+                            </div>
+                            <div class="text-start">
+                                <h5 class="fw-bold mb-0">58</h5>
+                                <small class="text-muted">Staff</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <!-- Details -->
+                <h6 class="text-start fw-bold mb-3">Details</h6>
+                <div class="text-start">
+                    <div class="detail-item d-flex justify-content-between">
+                        <span class="detail-label">Username:</span>
+                        <span class="detail-value">@@@Model.CompanyName.ToLower().Replace(" ", "")</span>
+                    </div>
+                    <div class="detail-item d-flex justify-content-between">
+                        <span class="detail-label">Email:</span>
+                        <span class="detail-value">@Model.Email</span>
+                    </div>
+                    <div class="detail-item d-flex justify-content-between">
+                        <span class="detail-label">Status:</span>
+                        <span class="detail-value text-success">Active</span>
+                    </div>
+                    <div class="detail-item d-flex justify-content-between">
+                        <span class="detail-label">Principal:</span>
+                        <span class="detail-value">@Model.PrincipalName</span>
+                    </div>
+                    <div class="detail-item d-flex justify-content-between">
+                        <span class="detail-label">GST No:</span>
+                        <span class="detail-value">@Model.GSTNo</span>
+                    </div>
+                </div>
+
+                <a href="/Settings/CreateCompany" class="btn btn-primary-custom w-100 mt-4">
+                    <i class="bi bi-pencil me-2"></i> Edit Profile
+                </a>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT CONTENT -->
+    <div class="col-xl-8 col-lg-7">
+
+        <!-- NAV TABS -->
+        <ul class="nav custom-tabs mb-4 gap-2 flex-wrap">
+            <li class="nav-item">
+                <a class="nav-link active" data-bs-toggle="pill" href="#logo">
+                    <i class="bi bi-image me-2"></i>Logo
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="pill" href="#principal">
+                    <i class="bi bi-shield-lock me-2"></i>Principal Stamp
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="pill" href="#hod">
+                    <i class="bi bi-award me-2"></i>HOD Stamp
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="pill" href="#billing">
+                    <i class="bi bi-credit-card me-2"></i>Billing & Plans
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="pill" href="#notifications">
+                    <i class="bi bi-bell me-2"></i>Notifications
+                </a>
+            </li>
+        </ul>
+
+        <!-- TAB CONTENT -->
+        <div class="tab-content">
+
+            <!-- LOGO TAB -->
+            <div class="tab-pane fade show active" id="logo">
+                <form asp-action="SaveCompanyLogo" asp-controller="Settings" method="post" enctype="multipart/form-data">
+                    <div class="form-section">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="fw-bold mb-0">Company Logo & Images</h5>
+                        </div>
+
+                        <div class="alert-requirements d-flex justify-content-between align-items-start mb-4">
+                            <div>
+                                <div class="title">Ensure that these requirements are met</div>
+                                <small>PNG/JPG, Max 2MB. These images will be used in Invoices and Student Results</small>
+                            </div>
+                            <button type="button" class="btn-close" style="font-size:10px;"></button>
+                        </div>
+
+                        <!-- Company Logo -->
+                        <div class="row mt-4">
+                            <div class="col-12 mb-4">
+                                <label class="form-label fw-semibold">Company Logo</label>
+                                <div class="stamp-upload-card text-center" onclick="document.getElementById('CompanyLogoFile').click();">
+                                    @if (!string.IsNullOrEmpty(Model.CompanyLogo))
+                                    {
+                                        <img src="@Model.CompanyLogo" class="stamp-preview mb-2" alt="Company Logo" id="companyLogoPreview" />
+                                        <p class="mb-0 mt-2 text-muted">Click to change logo</p>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-image fs-1 text-muted" id="companyLogoIcon"></i>
+                                        <p class="mb-0 mt-2 text-muted" id="companyLogoText">Click to upload company logo</p>
+                                    }
+                                    <small class="text-muted">PNG, JPG up to 2MB</small>
+                                    <input type="file" id="CompanyLogoFile" name="CompanyLogoFile" accept=".png,.jpg,.jpeg" class="d-none" />
+                                </div>
+                            </div>
+
+                            <!-- Header Image -->
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-semibold">Header Image (for Invoice/Result)</label>
+                                <div class="stamp-upload-card text-center" onclick="document.getElementById('HeaderImageFile').click();">
+                                    @if (!string.IsNullOrEmpty(Model.HeaderImage))
+                                    {
+                                        <img src="@Model.HeaderImage" class="stamp-preview mb-2" alt="Header" id="headerImagePreview" />
+                                        <p class="mb-0 mt-2 text-muted">Click to change</p>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-image fs-1 text-muted" id="headerImageIcon"></i>
+                                        <p class="mb-0 mt-2 text-muted" id="headerImageText">Click to upload header</p>
+                                    }
+                                    <small class="text-muted">PNG, JPG up to 2MB</small>
+                                    <input type="file" id="HeaderImageFile" name="HeaderImageFile" accept=".png,.jpg,.jpeg" class="d-none" />
+                                </div>
+                            </div>
+
+                            <!-- Footer Image -->
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-semibold">Footer Image (for Invoice/Result)</label>
+                                <div class="stamp-upload-card text-center" onclick="document.getElementById('FooterImageFile').click();">
+                                    @if (!string.IsNullOrEmpty(Model.FooterImage))
+                                    {
+                                        <img src="@Model.FooterImage" class="stamp-preview mb-2" alt="Footer" id="footerImagePreview" />
+                                        <p class="mb-0 mt-2 text-muted">Click to change</p>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-image fs-1 text-muted" id="footerImageIcon"></i>
+                                        <p class="mb-0 mt-2 text-muted" id="footerImageText">Click to upload footer</p>
+                                    }
+                                    <small class="text-muted">PNG, JPG up to 2MB</small>
+                                    <input type="file" id="FooterImageFile" name="FooterImageFile" accept=".png,.jpg,.jpeg" class="d-none" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary-custom mt-4">
+                            <i class="bi bi-save me-2"></i>Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+         <!-- PRINCIPAL STAMP TAB -->
+<div class="tab-pane fade" id="principal">
+
+    <form asp-action="SavePrincipalStamp"
+          asp-controller="Settings"
+          method="post"
+          enctype="multipart/form-data">
+        <input type="hidden" name="Id" value="@stampId" />
+        <input type="hidden" name="ExistingStamp" value="@existingStamp" />
+        <input type="hidden" name="ExistingSignature" value="@existingSignature" />
+
+        <div class="form-section">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0">Principal Stamp</h5>
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary rounded-circle"
+                        style="width:36px;height:36px;">
+                    <i class="bi bi-gear"></i>
+                </button>
+            </div>
+
+            <!-- Alert -->
+            <div class="alert-requirements d-flex justify-content-between align-items-start mb-4">
+                <div>
+                    <div class="title">Ensure that these requirements are met</div>
+                    <small>PNG/JPG, Max 2MB, 200x200px</small>
+                </div>
+                <button type="button" class="btn-close" style="font-size:10px;"></button>
+            </div>
+
+            <!-- Principal Info -->
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Principal Name</label>
+                    <input type="text"
+                           class="form-control"
+                           value="@Model.PrincipalName"
+                           readonly />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Designation</label>
+                    <input type="text"
+                           class="form-control"
+                           value="Principal"
+                           readonly />
+                </div>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="row mt-4">
+
+                <!-- STAMP -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Stamp Image</label>
+
+                    <div class="stamp-upload-card text-center"
+                         onclick="document.getElementById('StampFile').click();">
+                        @if (!string.IsNullOrEmpty(existingStamp))
+                        {
+                            <img src="@existingStamp" class="stamp-preview mb-2" alt="Stamp" id="stampPreview" />
+                            <p class="mb-0 mt-2 text-muted">Click to change stamp</p>
+                        }
+                        else
+                        {
+                            <i class="bi bi-cloud-upload fs-1 text-muted"></i>
+                            <p class="mb-0 mt-2 text-muted">Click to upload stamp</p>
+                        }
+                        <small class="text-muted">PNG, JPG up to 2MB</small>
+
+                        <input type="file"
+                               id="StampFile"
+                               name="StampFile"
+                               accept=".png,.jpg,.jpeg"
+                               class="d-none"
+                               onchange="previewImage(this, 'stampPreview')" />
+                    </div>
+                </div>
+
+                <!-- SIGNATURE -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Signature Image</label>
+
+                    <div class="stamp-upload-card text-center"
+                         onclick="document.getElementById('SignatureFile').click();">
+                        @if (!string.IsNullOrEmpty(existingSignature))
+                        {
+                            <img src="@existingSignature" class="stamp-preview mb-2" alt="Signature" id="signaturePreview" />
+                            <p class="mb-0 mt-2 text-muted">Click to change signature</p>
+                        }
+                        else
+                        {
+                            <i class="bi bi-pen fs-1 text-muted"></i>
+                            <p class="mb-0 mt-2 text-muted">Click to upload signature</p>
+                        }
+                        <small class="text-muted">PNG, JPG up to 2MB</small>
+
+                        <input type="file"
+                               id="SignatureFile"
+                               name="SignatureFile"
+                               accept=".png,.jpg,.jpeg"
+                               class="d-none"
+                               onchange="previewImage(this, 'signaturePreview')" />
+                                  </div>
+                              </div>
+
+                          </div>
+
+                          <!-- SAVE -->
+                          <button type="submit" class="btn btn-primary-custom mt-4">
+                              <i class="bi bi-save me-2"></i>Save Changes
+                          </button>
+
+                      </div>
+                  </form>
+              </div>
+
+
+                <!-- Two-Step Verification Section -->
+                @* <div class="form-section mt-4">
+                    <h5 class="fw-bold mb-2">Two-steps verification</h5>
+                    <p class="text-muted mb-4">Keep your account secure with authentication step.</p>
+
+                    <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3">
+                        <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <strong>SMS Verification</strong>
+                            <p class="mb-0 text-muted small">+91 *** *** 1234</p>
+                        </div>
+                        <button class="btn btn-sm btn-outline-primary rounded-pill px-3">Edit</button>
+                    </div>
+                </div> *@
+            </div>
+
+            <!-- HOD STAMP TAB -->
+            <div class="tab-pane fade" id="hod">
+                <div class="form-section">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">HOD Stamp Details</h5>
+                        <button class="btn btn-sm btn-outline-secondary rounded-circle" style="width:36px;height:36px;">
+                            <i class="bi bi-gear"></i>
+                        </button>
+                    </div>
+
+                    <!-- Alert Box -->
+                    <div class="alert-requirements d-flex justify-content-between align-items-start mb-4">
+                        <div>
+                            <div class="title">Ensure that these requirements are met</div>
+                            <small>Upload stamps for each department HOD separately</small>
+                        </div>
+                        <button type="button" class="btn-close" style="font-size: 10px;"></button>
+                    </div>
+
+                    <!-- HOD List -->
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Department</th>
+                                    <th>HOD Name</th>
+                                    <th>Stamp Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Computer Science</td>
+                                    <td>Dr. Amit Sharma</td>
+                                    <td><span class="badge bg-success">Uploaded</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary rounded-pill">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Mechanical</td>
+                                    <td>Prof. Rajesh Kumar</td>
+                                    <td><span class="badge bg-warning">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary rounded-pill">
+                                            <i class="bi bi-upload"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Electronics</td>
+                                    <td>Dr. Priya Singh</td>
+                                    <td><span class="badge bg-success">Uploaded</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary rounded-pill">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <button class="btn btn-primary-custom mt-3">
+                        <i class="bi bi-plus-circle me-2"></i>Add New HOD
+                    </button>
+                </div>
+            </div>
+
+            <!-- BILLING TAB -->
+            <div class="tab-pane fade" id="billing">
+                <div class="form-section">
+                    <h5 class="fw-bold mb-4">Current Plan</h5>
+
+                    <div class="p-4 bg-gradient rounded-3 text-white mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h3 class="fw-bold mb-1">Premium Plan</h3>
+                                <p class="mb-0 opacity-75">Valid till: 31 Dec 2025</p>
+                            </div>
+                            <div class="text-end">
+                                <h2 class="fw-bold mb-0">₹9,999</h2>
+                                <small class="opacity-75">/year</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-3">Payment Method</h6>
+                    <div class="d-flex align-items-center gap-3 p-3 border rounded-3 mb-4">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/0/04/Visa.svg" height="30" alt="Visa">
+                        <div class="flex-grow-1">
+                            <strong>**** **** **** 4242</strong>
+                            <p class="mb-0 text-muted small">Expires 12/26</p>
+                        </div>
+                        <button class="btn btn-sm btn-outline-primary rounded-pill px-3">Edit</button>
+                    </div>
+
+                    <button class="btn btn-primary-custom">
+                        <i class="bi bi-arrow-up-circle me-2"></i>Upgrade Plan
+                    </button>
+                </div>
+            </div>
+
+            <!-- NOTIFICATIONS TAB -->
+            <div class="tab-pane fade" id="notifications">
+                <div class="form-section">
+                    <h5 class="fw-bold mb-4">Notification Settings</h5>
+
+                    <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+                        <div>
+                            <strong>Email Notifications</strong>
+                            <p class="mb-0 text-muted small">Receive email updates</p>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" checked style="width:50px;height:25px;">
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+                        <div>
+                            <strong>SMS Notifications</strong>
+                            <p class="mb-0 text-muted small">Get SMS for important updates</p>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" style="width:50px;height:25px;">
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center p-3">
+                        <div>
+                            <strong>Push Notifications</strong>
+                            <p class="mb-0 text-muted small">Browser push notifications</p>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" checked style="width:50px;height:25px;">
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary-custom mt-4">
+                        <i class="bi bi-save me-2"></i>Save Preferences
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function previewImage(input, previewId, iconId, textId) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var uploadCard = input.closest('.stamp-upload-card');
+                var preview = document.getElementById(previewId);
+                
+                if (preview) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                } else {
+                    // Create new preview image if it doesn't exist
+                    var img = document.createElement('img');
+                    img.id = previewId;
+                    img.className = 'stamp-preview mb-2';
+                    img.src = e.target.result;
+                    img.alt = previewId;
+                    uploadCard.insertBefore(img, uploadCard.firstChild);
+                }
+                
+                // Hide icon and update text
+                if (iconId && textId) {
+                    var icon = document.getElementById(iconId);
+                    var text = document.getElementById(textId);
+                    if (icon) icon.style.display = 'none';
+                    if (text) text.textContent = 'Click to change';
+                } else {
+                    // Fallback for stamp/signature (no specific IDs)
+                    var icon = uploadCard.querySelector('i');
+                    var text = uploadCard.querySelector('p');
+                    if (icon) icon.style.display = 'none';
+                    if (text) text.textContent = 'Click to change';
+                }
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // Preview for stamp and signature
+    document.getElementById('StampFile')?.addEventListener('change', function(e) {
+        previewImage(e.target, 'stampPreview');
+    });
+    document.getElementById('SignatureFile')?.addEventListener('change', function(e) {
+        previewImage(e.target, 'signaturePreview');
+    });
+
+    // Preview for logo, header, footer images
+    document.getElementById('CompanyLogoFile')?.addEventListener('change', function(e) {
+        previewImage(e.target, 'companyLogoPreview', 'companyLogoIcon', 'companyLogoText');
+    });
+    document.getElementById('HeaderImageFile')?.addEventListener('change', function(e) {
+        previewImage(e.target, 'headerImagePreview', 'headerImageIcon', 'headerImageText');
+    });
+    document.getElementById('FooterImageFile')?.addEventListener('change', function(e) {
+        previewImage(e.target, 'footerImagePreview', 'footerImageIcon', 'footerImageText');
+    });
+</script>

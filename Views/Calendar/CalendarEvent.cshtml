@@ -1,0 +1,804 @@
+@model Campus360.Models.CalendarViewModel
+@{
+    ViewData["Title"] = "Calendar Events";
+    Layout = "_ContentNavbarLayout";
+}
+
+@section PageStyles {
+<style>
+    .calendar-wrapper {
+        background: #f5f5f5;
+        min-height: calc(100vh - 200px);
+        padding: 24px;
+    }
+
+    .calendar-top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        background: white;
+        padding: 16px 24px;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .month-navigation {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .month-navigation button {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        font-size: 20px;
+        color: #666;
+        padding: 4px 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        transition: all 0.2s;
+    }
+
+    .month-navigation button:hover {
+        background: #f5f5f5;
+        color: #696CFF;
+    }
+
+    .month-navigation h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        color: #333;
+        min-width: 160px;
+        text-align: center;
+    }
+
+    .view-modes-container {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .view-modes {
+        display: flex;
+        gap: 0;
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        padding: 2px;
+    }
+
+    .view-btn {
+        padding: 8px 16px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #8592a3;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+
+    .view-btn:hover {
+        color: #696CFF;
+    }
+
+    .view-btn.active {
+        background: #696CFF;
+        color: white;
+    }
+
+    .settings-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        cursor: pointer;
+        color: #696CFF;
+        font-size: 20px;
+        transition: background 0.2s;
+    }
+
+    .settings-icon:hover {
+        background: #f5f5f5;
+    }
+
+    .calendar-main-container {
+        display: flex;
+        gap: 24px;
+    }
+
+    .calendar-sidebar {
+        width: 300px;
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        height: fit-content;
+    }
+
+    .add-event-btn {
+        width: 100%;
+        padding: 12px 16px;
+        background: #696CFF;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: background 0.2s;
+    }
+
+    .add-event-btn:hover {
+        background: #5a5de0;
+    }
+
+    .mini-calendar {
+        margin-bottom: 24px;
+    }
+
+    .mini-calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+    }
+
+    .mini-calendar-header h4 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .mini-calendar-nav {
+        display: flex;
+        gap: 8px;
+    }
+
+    .mini-calendar-nav button {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        color: #666;
+        padding: 2px 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        transition: all 0.2s;
+    }
+
+    .mini-calendar-nav button:hover {
+        background: #f5f5f5;
+        color: #696CFF;
+    }
+
+    .mini-calendar-weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 2px;
+        margin-bottom: 8px;
+    }
+
+    .mini-calendar-weekday {
+        text-align: center;
+        font-size: 11px;
+        font-weight: 600;
+        color: #8592a3;
+        padding: 6px 0;
+    }
+
+    .mini-calendar-days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 2px;
+    }
+
+    .mini-calendar-day {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: #333;
+        cursor: pointer;
+        border-radius: 4px;
+        transition: all 0.2s;
+        font-weight: 500;
+    }
+
+    .mini-calendar-day:hover {
+        background: #f5f5f5;
+    }
+
+    .mini-calendar-day.other-month {
+        color: #ccc;
+        font-weight: 400;
+    }
+
+    .mini-calendar-day.today {
+        background: #696CFF;
+        color: white;
+        font-weight: 600;
+    }
+
+    .mini-calendar-day.selected {
+        background: #696CFF;
+        color: white;
+        font-weight: 600;
+    }
+
+    .event-filters {
+        margin-top: 24px;
+    }
+
+    .event-filters h4 {
+        margin: 0 0 16px 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .filter-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 14px;
+        cursor: pointer;
+    }
+
+    .filter-item input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        margin-right: 10px;
+        cursor: pointer;
+        accent-color: var(--checkbox-color, #696CFF);
+    }
+
+    .filter-item label {
+        cursor: pointer;
+        font-size: 13px;
+        color: #555;
+        user-select: none;
+        font-weight: 400;
+    }
+
+    .filter-item.view-all input[type="checkbox"] {
+        accent-color: #8592a3;
+    }
+
+    .filter-item.personal input[type="checkbox"] {
+        accent-color: #FF3E1D;
+    }
+
+    .filter-item.business input[type="checkbox"] {
+        accent-color: #696CFF;
+    }
+
+    .calendar-content {
+        flex: 1;
+        background: white;
+        border-radius: 8px;
+        padding: 24px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .calendar-grid {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .day-headers {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        background: #f8f9fa;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .day-header {
+        padding: 14px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 13px;
+        color: #555;
+        border-right: 1px solid #e0e0e0;
+    }
+
+    .day-header:last-child {
+        border-right: none;
+    }
+
+    .calendar-days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+    }
+
+    .calendar-day {
+        min-height: 130px;
+        border-right: 1px solid #e0e0e0;
+        border-bottom: 1px solid #e0e0e0;
+        padding: 10px 8px;
+        background: white;
+        position: relative;
+    }
+
+    .calendar-day:last-child {
+        border-right: none;
+    }
+
+    .calendar-day.other-month {
+        background: #fafafa;
+    }
+
+    .calendar-day.today {
+        background: #fffbf0;
+    }
+
+    .day-number {
+        font-weight: 600;
+        font-size: 14px;
+        color: #333;
+        margin-bottom: 8px;
+    }
+
+    .calendar-day.other-month .day-number {
+        color: #ccc;
+        font-weight: 400;
+    }
+
+    .day-number.today {
+        color: #696CFF;
+    }
+
+    .day-events {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .event-item {
+        padding: 5px 7px;
+        border-radius: 4px;
+        font-size: 11px;
+        color: white;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+        font-weight: 500;
+        line-height: 1.3;
+    }
+
+    .event-item:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+    }
+
+    .more-events {
+        color: #666;
+        font-size: 10px;
+        font-style: italic;
+        margin-top: 4px;
+        cursor: pointer;
+        padding-left: 2px;
+    }
+
+    .buy-now-btn {
+        background: #FF3E1D;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 6px;
+        width: 100%;
+        box-shadow: 0 2px 4px rgba(255, 62, 29, 0.3);
+        transition: all 0.2s;
+    }
+
+    .buy-now-btn:hover {
+        background: #e6351a;
+        box-shadow: 0 3px 6px rgba(255, 62, 29, 0.4);
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+    }
+
+    .modal-content {
+        background-color: white;
+        margin: 10% auto;
+        padding: 30px;
+        border-radius: 8px;
+        width: 500px;
+        max-width: 90%;
+        position: relative;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .modal-header h3 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .close {
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        color: #aaa;
+        background: none;
+        border: none;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .close:hover {
+        color: #000;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #333;
+        font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #696CFF;
+    }
+
+    .btn-submit {
+        background: #696CFF;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        width: 100%;
+        transition: background 0.2s;
+    }
+
+    .btn-submit:hover {
+        background: #5a5de0;
+    }
+</style>
+}
+
+<div class="calendar-wrapper">
+    <!-- Top Bar -->
+    <div class="calendar-top-bar">
+        <div class="month-navigation">
+            <button onclick="navigateMonth(-1)" title="Previous Month">
+                <i class="bx bx-chevron-left"></i>
+            </button>
+            <h2>@Model.CurrentDate.ToString("MMMM yyyy")</h2>
+            <button onclick="navigateMonth(1)" title="Next Month">
+                <i class="bx bx-chevron-right"></i>
+            </button>
+        </div>
+
+        <div class="view-modes-container">
+            <div class="view-modes">
+                <button class="view-btn @(Model.ViewMode == "Month" ? "active" : "")" onclick="changeView('Month')">Month</button>
+                <button class="view-btn @(Model.ViewMode == "Week" ? "active" : "")" onclick="changeView('Week')">Week</button>
+                <button class="view-btn @(Model.ViewMode == "Day" ? "active" : "")" onclick="changeView('Day')">Day</button>
+                <button class="view-btn @(Model.ViewMode == "List" ? "active" : "")" onclick="changeView('List')">List</button>
+            </div>
+            <div class="settings-icon" onclick="alert('Settings')" title="Settings">
+                <i class="bx bx-cog"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="calendar-main-container">
+        <!-- Sidebar -->
+        <div class="calendar-sidebar">
+            <!-- Add Event Button -->
+            <button class="add-event-btn" onclick="showAddEventModal()">
+                <i class="bx bx-plus"></i> Add Event
+            </button>
+
+            <!-- Mini Calendar -->
+            <div class="mini-calendar">
+                <div class="mini-calendar-header">
+                    <h4>@Model.CurrentDate.ToString("MMMM yyyy")</h4>
+                    <div class="mini-calendar-nav">
+                        <button onclick="navigateMiniMonth(-1)" title="Previous Month">
+                            <i class="bx bx-chevron-left"></i>
+                        </button>
+                        <button onclick="navigateMiniMonth(1)" title="Next Month">
+                            <i class="bx bx-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mini-calendar-weekdays">
+                    <div class="mini-calendar-weekday">Sun</div>
+                    <div class="mini-calendar-weekday">Mon</div>
+                    <div class="mini-calendar-weekday">Tue</div>
+                    <div class="mini-calendar-weekday">Wed</div>
+                    <div class="mini-calendar-weekday">Thu</div>
+                    <div class="mini-calendar-weekday">Fri</div>
+                    <div class="mini-calendar-weekday">Sat</div>
+                </div>
+                
+                <div class="mini-calendar-days">
+                    @{
+                        var miniFirstDay = new DateTime(Model.CurrentDate.Year, Model.CurrentDate.Month, 1);
+                        var miniStartDayOfWeek = (int)miniFirstDay.DayOfWeek;
+                        var miniPrevMonth = miniFirstDay.AddMonths(-1);
+                        var miniDaysInPrevMonth = DateTime.DaysInMonth(miniPrevMonth.Year, miniPrevMonth.Month);
+                        var miniDaysInMonth = DateTime.DaysInMonth(Model.CurrentDate.Year, Model.CurrentDate.Month);
+                        var miniToday = DateTime.Today;
+                        var miniSelectedDate = Model.CurrentDate;
+                        var miniNextMonth = miniFirstDay.AddMonths(1);
+                        
+                        // Previous month days
+                        var prevMonthStartDay = miniDaysInPrevMonth - miniStartDayOfWeek + 1;
+                        for (int i = 0; i < miniStartDayOfWeek; i++)
+                        {
+                            var day = prevMonthStartDay + i;
+                            <div class="mini-calendar-day other-month">@day</div>
+                        }
+                        
+                        // Current month days
+                        for (int day = 1; day <= miniDaysInMonth; day++)
+                        {
+                            var date = new DateTime(Model.CurrentDate.Year, Model.CurrentDate.Month, day);
+                            var isToday = date.Date == miniToday.Date;
+                            var isSelected = date.Date == miniSelectedDate.Date;
+                            <div class="mini-calendar-day @(isToday ? "today" : "") @(isSelected ? "selected" : "")" 
+                                 onclick="selectDate('@date.ToString("yyyy-MM-dd")')">@day</div>
+                        }
+                        
+                        // Next month days to fill the grid (42 cells total = 6 weeks x 7 days)
+                        var totalCells = 42;
+                        var cellsUsed = miniStartDayOfWeek + miniDaysInMonth;
+                        var remainingCells = totalCells - cellsUsed;
+                        for (int day = 1; day <= remainingCells; day++)
+                        {
+                            <div class="mini-calendar-day other-month">@day</div>
+                        }
+                    }
+                </div>
+            </div>
+
+            <!-- Event Filters -->
+            <div class="event-filters">
+                <h4>Event Filters</h4>
+                <div class="filter-item view-all">
+                    <input type="checkbox" 
+                           id="filter-view-all" 
+                           name="event-filter" 
+                           value="View All"
+                           @(Model.SelectedCategory == "View All" ? "checked" : "")
+                           onchange="filterEvents('View All')" />
+                    <label for="filter-view-all">View All</label>
+                </div>
+                <div class="filter-item personal">
+                    <input type="checkbox" 
+                           id="filter-personal" 
+                           name="event-filter" 
+                           value="Personal"
+                           @(Model.SelectedCategory == "Personal" ? "checked" : "")
+                           onchange="filterEvents('Personal')" />
+                    <label for="filter-personal">Personal</label>
+                </div>
+                <div class="filter-item business">
+                    <input type="checkbox" 
+                           id="filter-business" 
+                           name="event-filter" 
+                           value="Business"
+                           @(Model.SelectedCategory == "Business" ? "checked" : "")
+                           onchange="filterEvents('Business')" />
+                    <label for="filter-business">Business</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Calendar -->
+        <div class="calendar-content">
+            <div class="calendar-grid">
+                <!-- Day Headers -->
+                <div class="day-headers">
+                    <div class="day-header">Sun</div>
+                    <div class="day-header">Mon</div>
+                    <div class="day-header">Tue</div>
+                    <div class="day-header">Wed</div>
+                    <div class="day-header">Thu</div>
+                    <div class="day-header">Fri</div>
+                    <div class="day-header">Sat</div>
+                </div>
+
+                <!-- Calendar Days -->
+                <div class="calendar-days">
+                    @{
+                        var daysInMonth = Model.GetDaysInMonth();
+                        var filteredEvents = Model.GetFilteredEvents();
+                        var today = DateTime.Today;
+                        
+                        foreach (var day in daysInMonth)
+                        {
+                            var dayEvents = filteredEvents.Where(e => e.Date.Date == day.Date).ToList();
+                            var isToday = day.Date == today;
+                            var isOtherMonth = day.Month != Model.CurrentDate.Month;
+                            
+                            <div class="calendar-day @(isToday ? "today" : "") @(isOtherMonth ? "other-month" : "")">
+                                <div class="day-number @(isToday ? "today" : "")">@day.Day</div>
+                                <div class="day-events">
+                                    @foreach (var evt in dayEvents.Take(3))
+                                    {
+                                        <div class="event-item" style="background-color: @evt.Color;">
+                                            @if (!string.IsNullOrEmpty(evt.Time))
+                                            {
+                                                <text>@evt.Time @evt.Title</text>
+                                            }
+                                            else
+                                            {
+                                                <text>@evt.Title</text>
+                                            }
+                                        </div>
+                                    }
+                                    @if (dayEvents.Count > 3)
+                                    {
+                                        <div class="more-events">+@(dayEvents.Count - 3) more</div>
+                                    }
+                                    @if (day.Day == 24 && day.Month == Model.CurrentDate.Month)
+                                    {
+                                        <button class="buy-now-btn">Buy Now</button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Event Modal -->
+<div id="addEventModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add New Event</h3>
+            <button class="close" onclick="hideAddEventModal()">&times;</button>
+        </div>
+        <form id="addEventForm" action="@Url.Action("AddEvent", "Calendar")" method="post">
+            <div class="form-group">
+                <label for="eventTitle">Title:</label>
+                <input type="text" id="eventTitle" name="Title" required placeholder="Enter event title">
+            </div>
+            <div class="form-group">
+                <label for="eventDate">Date:</label>
+                <input type="date" id="eventDate" name="StartDate" required>
+            </div>
+            <div class="form-group">
+                <label for="eventTime">Time:</label>
+                <input type="time" id="eventTime" name="StartTime">
+            </div>
+            <div class="form-group">
+                <label for="eventCategory">Category:</label>
+                <select id="eventCategory" name="CategoryId">
+                    <option value="1">Personal</option>
+                    <option value="2">Business</option>
+                    <option value="3">Family</option>
+                    <option value="4">Holiday</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-submit">Add Event</button>
+        </form>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+    function navigateMonth(direction) {
+        var currentDate = new Date('@Model.CurrentDate.Year', '@(Model.CurrentDate.Month - 1)', 1);
+        currentDate.setMonth(currentDate.getMonth() + direction);
+        
+        window.location.href = '@Url.Action("NavigateMonth", "Calendar")?date=' + currentDate.toISOString().split('T')[0] + 
+            '&viewMode=@Model.ViewMode&category=@Model.SelectedCategory';
+    }
+
+    function navigateMiniMonth(direction) {
+        navigateMonth(direction);
+    }
+
+    function selectDate(dateStr) {
+        window.location.href = '@Url.Action("CalendarEvent", "Calendar")?date=' + dateStr + 
+            '&viewMode=@Model.ViewMode&category=@Model.SelectedCategory';
+    }
+
+    function changeView(viewMode) {
+        window.location.href = '@Url.Action("ChangeView", "Calendar")?viewMode=' + viewMode + 
+            '&date=@Model.CurrentDate.ToString("yyyy-MM-dd")&category=@Model.SelectedCategory';
+    }
+
+    function filterEvents(category) {
+        // Uncheck other checkboxes
+        document.querySelectorAll('input[name="event-filter"]').forEach(cb => {
+            if (cb.value !== category) {
+                cb.checked = false;
+            }
+        });
+        
+        window.location.href = '@Url.Action("FilterEvents", "Calendar")?category=' + category + 
+            '&date=@Model.CurrentDate.ToString("yyyy-MM-dd")&viewMode=@Model.ViewMode';
+    }
+
+    function showAddEventModal() {
+        document.getElementById('addEventModal').style.display = 'block';
+        document.getElementById('eventDate').value = '@Model.CurrentDate.ToString("yyyy-MM-dd")';
+    }
+
+    function hideAddEventModal() {
+        document.getElementById('addEventModal').style.display = 'none';
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        var modal = document.getElementById('addEventModal');
+        if (event.target == modal) {
+            hideAddEventModal();
+        }
+    }
+</script>
+}

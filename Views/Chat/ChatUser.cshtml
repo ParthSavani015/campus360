@@ -1,0 +1,595 @@
+@{
+    ViewData["Title"] = "ChatUser";
+}
+
+@using Campus360.Models
+@model List<Campus360.Models.UserMaster>
+@using Campus360.Classes
+@using System.Data
+@inject IHttpContextAccessor HttpContextAccessor
+@inject IConfiguration Configuration
+
+@{
+    var userName = "Guest User";
+    var userImage = "";
+    var roleName = "User";
+    var initials = "";
+    var avatarColor = "bg-primary";
+    string imageUrl = "";
+
+    int? userId = HttpContextAccessor.HttpContext?.Session.GetInt32("UserId");
+
+    if (userId != null && userId > 0)
+    {
+        try
+        {
+            var db = new MySQLDB(Configuration);
+
+            string query = "SELECT Id, Name, Image, RoleId FROM user_master WHERE Id = ?1 AND IsDelete = 0";
+            var param = db.Params(userId);
+            DataTable dt = db.GetData(query, param);
+
+            if (dt.Rows.Count > 0)
+            {
+                var row = dt.Rows[0];
+                userName = row["Name"].ToString();
+                userImage = row["Image"] == DBNull.Value ? "" : row["Image"].ToString();
+
+                if (row["RoleId"] != DBNull.Value)
+                {
+                    int roleId = Convert.ToInt32(row["RoleId"]);
+                    string roleQuery = "SELECT RoleName FROM role_master WHERE Id = ?1 AND IsActive = 1";
+                    DataTable roleDt = db.GetData(roleQuery, db.Params(roleId));
+                    if (roleDt.Rows.Count > 0)
+                        roleName = roleDt.Rows[0]["RoleName"].ToString();
+                }
+            }
+        }
+        catch { }
+    }
+
+    if (!string.IsNullOrWhiteSpace(userName))
+    {
+        var parts = userName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        initials = parts.Length >= 2
+        ? (parts[0][0].ToString() + parts[1][0].ToString()).ToUpper()
+        : parts[0][0].ToString().ToUpper();
+    }
+
+    if (!string.IsNullOrWhiteSpace(userImage))
+        imageUrl = userImage.StartsWith("/") ? "~" + userImage : "~/User/" + userImage;
+}
+
+<div class="chat-wrapper">
+
+    <!-- ================= LEFT ================= -->
+    <div class="chat-left">
+
+        <div class="chat-header">
+            <div class="header-profile">
+                @if (!string.IsNullOrWhiteSpace(imageUrl))
+                {
+                    <img src="@Url.Content(imageUrl)" class="profile-img" />
+                }
+                else
+                {
+                    <div class="profile-avatar bg-primary">@initials</div>
+                }
+
+
+            </div>
+
+            <!-- Search Bar -->
+            <div class="search-container">
+                <i class="icon-base bx bx-search icon-sm search-icon"></i>
+                <input type="text" class="chat-search" id="searchInput" placeholder="Search chats...">
+            </div>
+
+        </div>
+
+        <div class="chat-list">
+            <div class="chat-section">
+                <div class="section-title">Chats</div>
+
+                @{
+                    string[] bgSet = { "bg-primary", "bg-success", "bg-danger", "bg-warning", "bg-info", "bg-secondary" };
+                    int colorCounter = 0;
+                }
+
+                @foreach (var user in Model.Where(u => u.Id != userId))
+                {
+                    string otherInitial = user.Name.Length >= 2 ? user.Name.Substring(0, 2).ToUpper() :
+                    user.Name.Substring(0, 1).ToUpper();
+                    string otherColor = bgSet[colorCounter % bgSet.Length];
+                    colorCounter++;
+
+                    string otherImage = "";
+                    if (!string.IsNullOrWhiteSpace(user.Image))
+                        otherImage = user.Image.StartsWith("/") ? "~" + user.Image : "~/User/" + user.Image;
+
+                    <div class="chat-user" data-userid="@user.Id" data-name="@user.Name"
+                        data-image="@Url.Content(otherImage)">
+
+
+                        @if (!string.IsNullOrWhiteSpace(otherImage))
+                        {
+                            <div class="user-avatar" style="background-image:url('@Url.Content(otherImage)')"></div>
+                        }
+                        else
+                        {
+                            <div class="user-avatar @otherColor">@otherInitial</div>
+                        }
+
+                        <div class="user-info">
+                            <div class="user-name">@user.Name</div>
+                            <div class="user-last-msg" data-userid="@user.Id">Start chatting</div>
+                        </div>
+
+                        <div class="chat-time-wrapper">
+                            <div class="chat-time" data-userid="@user.Id">--</div>
+                            <span class="unread-badge" data-userid="@user.Id" style="display:none;">0</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= RIGHT ================= -->
+    <div class="chat-right">
+
+        <!-- ✅ EMPTY STATE - Hidden by default -->
+        <div id="emptyState" class="empty-state" style="display:none;">
+            <div class="empty-icon">💬</div>
+            <p>Select user for chat</p>
+        </div>
+
+        <!-- ✅ TOP BAR -->
+        <div class="chat-top" id="chatTop" style="display:none;">
+            <div class="chat-recipient">
+                <div class="recipient-avatar" id="rightAvatar"></div>
+                <div class="recipient-info">
+                    <h4 id="rightUserName">Select User</h4>
+                    <div class="recipient-status">
+                        <span class="status-indicator"></span>
+                        <span>Online</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-body" id="chatBody"></div>
+
+        <div class="chat-footer">
+            <input type="text" id="messageBox" placeholder="What is your message here..." />
+            <button id="sendBtn">Send</button>
+        </div>
+    </div>
+
+</div>
+@section Scripts {
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+    <script>
+        const senderId = @Html.Raw(userId.HasValue ? userId.Value.ToString() : "0");
+        let selectedReceiverId = 0;
+        let sentMessageIds = new Set(); // Track sent messages to prevent duplicates
+
+        // ✅ SIGNALR CONNECTION (MUST BE FIRST)
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/chatHub")
+            .withAutomaticReconnect([0, 2000, 10000, 30000])
+            .build();
+
+        // ✅ CONNECTION EVENTS
+        connection.onclose(() => {
+            console.log("SignalR connection closed. Attempting to reconnect...");
+        });
+
+        connection.onreconnecting(() => {
+            console.log("SignalR reconnecting...");
+        });
+
+        connection.onreconnected(() => {
+            console.log("✅ SignalR reconnected!");
+        });
+
+        // ✅ START CONNECTION
+        connection.start()
+            .then(() => {
+                console.log("✅ SignalR Connected");
+            })
+            .catch(err => {
+                console.error("❌ SignalR Connection Error:", err);
+                // Retry connection after 3 seconds
+                setTimeout(() => {
+                    connection.start().catch(e => console.error("Retry failed:", e));
+                }, 3000);
+            });
+
+        // ✅ LOAD CHAT HISTORY
+        function loadChatHistory(receiverId) {
+            const chatBody = document.getElementById("chatBody");
+            chatBody.innerHTML = "<div style='text-align:center;padding:20px;color:#999;'>Loading messages...</div>";
+            sentMessageIds.clear(); // Clear tracked messages when loading new chat
+
+            fetch(`/Chat/GetChatHistory?receiverId=${receiverId}`)
+                .then(response => response.json())
+                .then(data => {
+                    chatBody.innerHTML = "";
+
+                    if (data.success && data.messages && data.messages.length > 0) {
+                        data.messages.forEach(msg => {
+                            const isMine = msg.senderId == senderId;
+                            sentMessageIds.add(msg.messageId); // Track loaded messages
+
+                            const div = document.createElement("div");
+                            div.className = isMine ? "msg my-msg" : "msg other-msg";
+                            div.setAttribute("data-message-id", msg.messageId);
+
+                            // Add seen icon for sent messages
+                            let seenIcon = "";
+                            if (isMine) {
+                                if (msg.isSeen) {
+                                    // Blue eye icon for seen
+                                    seenIcon = `<i class="icon-base bx bx-show" style="color:#007bff; font-size:14px; margin-left:5px;" title="Seen"></i>`;
+                                } else {
+                                    // Gray check for sent but not seen
+                                    seenIcon = `<i class="icon-base bx bx-check-double" style="color:#999; font-size:14px; margin-left:5px;" title="Sent"></i>`;
+                                }
+                            }
+
+                            div.innerHTML = `${msg.message}<div class="msg-time">${msg.time}${seenIcon}</div>`;
+                            chatBody.appendChild(div);
+                        });
+                        chatBody.scrollTop = chatBody.scrollHeight;
+                    } else {
+                        chatBody.innerHTML = "<div style='text-align:center;padding:20px;color:#999;'>No messages yet. Start the conversation!</div>";
+                    }
+                })
+                .catch(err => {
+                    console.error("Error loading chat history:", err);
+                    chatBody.innerHTML = "<div style='text-align:center;padding:20px;color:#d33;'>Error loading messages</div>";
+                });
+        }
+
+        // ✅ LOAD LAST MESSAGES FOR CHAT LIST WITH UNREAD COUNT
+        function loadLastMessages() {
+            fetch('/Chat/GetLastMessages')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.messages) {
+                        data.messages.forEach(msg => {
+                            const lastMsgEl = document.querySelector(`.user-last-msg[data-userid="${msg.userId}"]`);
+                            const timeEl = document.querySelector(`.chat-time[data-userid="${msg.userId}"]`);
+                            const badgeEl = document.querySelector(`.unread-badge[data-userid="${msg.userId}"]`);
+
+                            if (lastMsgEl) {
+                                lastMsgEl.textContent = msg.lastMessage || "Start chatting";
+                            }
+                            if (timeEl) {
+                                timeEl.textContent = msg.sentAt || "--";
+                            }
+                            
+                            // Update unread badge
+                            if (badgeEl && msg.unreadCount > 0) {
+                                badgeEl.textContent = msg.unreadCount > 99 ? '99+' : msg.unreadCount;
+                                badgeEl.style.display = 'inline-flex';
+                            } else if (badgeEl) {
+                                badgeEl.style.display = 'none';
+                            }
+                        });
+                    }
+                })
+                .catch(err => console.error("Error loading last messages:", err));
+        }
+
+        // ✅ UPDATE UNREAD COUNT ON NAVBAR
+        function updateUnreadCount() {
+            fetch('/Chat/GetUnreadCount')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const badge = document.getElementById('chatNotificationBadge');
+                        if (badge) {
+                            if (data.count > 0) {
+                                badge.textContent = data.count > 99 ? '99+' : data.count;
+                                badge.style.display = 'block';
+                            } else {
+                                badge.style.display = 'none';
+                            }
+                        }
+                    }
+                })
+                .catch(err => console.error("Error loading unread count:", err));
+        }
+
+        // ✅ CLICK USER TO ACTIVATE CHAT
+        document.querySelectorAll(".chat-user").forEach(user => {
+            user.addEventListener("click", function () {
+
+                // ✅ Remove old active
+                document.querySelectorAll(".chat-user").forEach(u => u.classList.remove("active"));
+
+                // ✅ Set active user
+                this.classList.add("active");
+
+                selectedReceiverId = parseInt(this.getAttribute("data-userid"));
+                const userName = this.getAttribute("data-name");
+                const userImage = this.getAttribute("data-image");
+
+            // ✅ Show right panel - hide empty state, show chat
+            document.getElementById("emptyState").style.display = "none";
+            document.getElementById("chatTop").style.display = "flex";
+            document.getElementById("chatBody").style.display = "flex";
+            document.querySelector('.chat-footer').style.display = "flex";
+            
+            // Add class to show footer on mobile
+            document.querySelector('.chat-right').classList.add('has-selected-user');
+
+            document.getElementById("rightUserName").innerText = userName;
+
+                if (userImage && userImage !== "") {
+                    document.getElementById("rightAvatar").style.backgroundImage = `url(${userImage})`;
+                } else {
+                    document.getElementById("rightAvatar").style.backgroundImage = "none";
+                }
+
+                // ✅ Hide left sidebar on mobile when chat is selected
+                if (window.innerWidth <= 768) {
+                    document.querySelector('.chat-left').classList.add('hide-on-mobile');
+                    document.querySelector('.chat-right').classList.add('show-on-mobile');
+                    // Add back button if not exists
+                    setTimeout(addBackButton, 100);
+                }
+
+                // ✅ Load chat history for this user and mark as seen
+                loadChatHistory(selectedReceiverId);
+
+                // Mark messages as seen
+                if (connection.state === signalR.HubConnectionState.Connected) {
+                    connection.invoke("MarkAsSeen", senderId, selectedReceiverId)
+                    .then(() => {
+                        // Hide unread badge for this user after marking as seen
+                        const badgeEl = document.querySelector(`.unread-badge[data-userid="${selectedReceiverId}"]`);
+                        if (badgeEl) {
+                            badgeEl.style.display = 'none';
+                        }
+                        // Reload last messages to update counts
+                        loadLastMessages();
+                    })
+                        .catch(err => console.error("Error marking as seen:", err));
+                }
+
+                // Update unread count after selecting user
+                setTimeout(() => {
+                    updateUnreadCount();
+                    loadLastMessages();
+                }, 500);
+            });
+        });
+
+        // ✅ BACK BUTTON FOR MOBILE (show left sidebar again)
+        function addBackButton() {
+            if (window.innerWidth <= 768) {
+                const chatTop = document.getElementById("chatTop");
+                if (chatTop && !chatTop.querySelector('.back-button')) {
+                    const backBtn = document.createElement('button');
+                    backBtn.className = 'back-button';
+                    backBtn.innerHTML = '<i class="icon-base bx bx-arrow-back"></i>';
+                    backBtn.style.cssText = 'background: none; border: none; font-size: 20px; cursor: pointer; margin-right: 10px; color: #333; padding: 5px;';
+                    backBtn.onclick = function (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        document.querySelector('.chat-left').classList.remove('hide-on-mobile');
+                        document.querySelector('.chat-right').classList.remove('show-on-mobile');
+                        document.querySelector('.chat-right').classList.remove('has-selected-user');
+                        document.getElementById("emptyState").style.display = "none";
+                        document.getElementById("chatTop").style.display = "none";
+                        document.getElementById("chatBody").innerHTML = "";
+                        document.getElementById("chatBody").style.display = "none";
+                        document.querySelector('.chat-footer').style.display = "none";
+                        selectedReceiverId = 0;
+
+                        // Remove active class from all users
+                        document.querySelectorAll(".chat-user").forEach(u => u.classList.remove("active"));
+                    };
+                    const recipientDiv = chatTop.querySelector('.chat-recipient');
+                    if (recipientDiv) {
+                        chatTop.insertBefore(backBtn, recipientDiv);
+                    } else {
+                        chatTop.insertBefore(backBtn, chatTop.firstChild);
+                    }
+                }
+            } else {
+                // Remove back button on desktop
+                const backBtn = document.querySelector('.back-button');
+                if (backBtn) {
+                    backBtn.remove();
+                }
+            }
+        }
+
+        // ✅ SEND MESSAGE
+        function sendMessage() {
+            const message = document.getElementById("messageBox").value.trim();
+            if (message === "") return;
+
+            if (selectedReceiverId === 0) {
+                alert("Select a user first!");
+                return;
+            }
+
+            if (connection.state !== signalR.HubConnectionState.Connected) {
+                alert("Connection lost. Please refresh the page.");
+                return;
+            }
+
+            // Add message to UI immediately (optimistic update) with temporary ID
+            const chatBody = document.getElementById("chatBody");
+            const emptyMsg = chatBody.querySelector("div[style*='No messages']");
+            if (emptyMsg) emptyMsg.remove();
+
+            const time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+            const tempId = 'temp_' + Date.now(); // Temporary ID to track this message
+            const div = document.createElement("div");
+            div.className = "msg my-msg";
+            div.setAttribute("data-temp-id", tempId);
+            div.innerHTML = `${message}<div class="msg-time">${time}<i class="icon-base bx bx-check-double" style="color:#999; font-size:14px; margin-left:5px;" title="Sending..."></i></div>`;
+            chatBody.appendChild(div);
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            document.getElementById("messageBox").value = "";
+
+            // Send via SignalR
+            connection.invoke("SendMessage", senderId, selectedReceiverId, message)
+                .then(() => {
+                    // Message sent successfully - will be replaced by SignalR response
+                    // Don't show error if it succeeds
+                })
+                .catch(err => {
+                    console.error("Error sending message:", err);
+                    // Only show alert if it's a real error, not a connection issue
+                    if (err.message && !err.message.includes("connection")) {
+                        // Check if message was actually sent by checking if temp message still exists
+                        const tempMsg = chatBody.querySelector(`[data-temp-id="${tempId}"]`);
+                        if (tempMsg) {
+                            // Message might have been sent but error occurred - wait a bit before removing
+                            setTimeout(() => {
+                                const stillTemp = chatBody.querySelector(`[data-temp-id="${tempId}"]`);
+                                if (stillTemp) {
+                                    alert("Failed to send message. Please try again.");
+                                    stillTemp.remove();
+                                }
+                            }, 2000);
+                        }
+                    }
+                });
+        }
+
+        document.getElementById("sendBtn").addEventListener("click", sendMessage);
+
+        // ✅ SEND ON ENTER KEY
+        document.getElementById("messageBox").addEventListener("keypress", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // ✅ RECEIVE MESSAGE
+        connection.on("ReceiveMessage", function (messageId, fromId, toId, message, time) {
+            // Prevent duplicate messages - check if we already have this message
+            if (sentMessageIds.has(messageId)) {
+                // Update existing message (replace temp message)
+                const existingMsg = document.querySelector(`[data-message-id="${messageId}"]`);
+                const tempMsg = document.querySelector(`[data-temp-id]`);
+
+                if (tempMsg && fromId == senderId) {
+                    // Replace temp message with real one
+                    tempMsg.setAttribute("data-message-id", messageId);
+                    tempMsg.removeAttribute("data-temp-id");
+                    const timeEl = tempMsg.querySelector(".msg-time");
+                    if (timeEl) {
+                        timeEl.innerHTML = `${time}<i class="icon-base bx bx-check-double" style="color:#999; font-size:14px; margin-left:5px;" title="Sent"></i>`;
+                    }
+                    sentMessageIds.add(messageId);
+                    return;
+                }
+                return; // Already have this message
+            }
+
+            // Only show message if it's for the currently selected user
+            if (selectedReceiverId === 0) {
+                // Update unread count if message is for us
+                if (toId == senderId) {
+                    updateUnreadCount();
+                    loadLastMessages();
+                }
+                return;
+            }
+
+            // Show message if it's from the selected user OR if we sent it to the selected user
+            if ((fromId == senderId && toId == selectedReceiverId) ||
+                (fromId == selectedReceiverId && toId == senderId)) {
+
+                const isMine = fromId == senderId;
+                const chatBody = document.getElementById("chatBody");
+
+                // Remove temp message if exists (for sent messages)
+                if (isMine) {
+                    const tempMsg = chatBody.querySelector(`[data-temp-id]`);
+                    if (tempMsg) tempMsg.remove();
+                }
+
+                // Remove empty state message if exists
+                const emptyMsg = chatBody.querySelector("div[style*='No messages']");
+                if (emptyMsg) emptyMsg.remove();
+
+                const div = document.createElement("div");
+                div.className = isMine ? "msg my-msg" : "msg other-msg";
+                div.setAttribute("data-message-id", messageId);
+
+                // Add seen icon for sent messages
+                let seenIcon = "";
+                if (isMine) {
+                    // Gray check for sent but not seen yet
+                    seenIcon = `<i class="icon-base bx bx-check-double" style="color:#999; font-size:14px; margin-left:5px;" title="Sent"></i>`;
+                }
+
+                div.innerHTML = `${message}<div class="msg-time">${time}${seenIcon}</div>`;
+
+                chatBody.appendChild(div);
+                chatBody.scrollTop = chatBody.scrollHeight;
+                sentMessageIds.add(messageId);
+
+                // Update last message in chat list and unread counts
+                loadLastMessages();
+
+                // If message is for us, update unread count
+                if (toId == senderId) {
+                    updateUnreadCount();
+                }
+            }
+        });
+
+        // ✅ MESSAGES SEEN EVENT
+        connection.on("MessagesSeen", function (receiverId) {
+            if (receiverId == selectedReceiverId) {
+                // Update all sent messages to show blue eye icon
+                const sentMessages = document.querySelectorAll('.my-msg[data-message-id]');
+                sentMessages.forEach(msg => {
+                    const checkIcon = msg.querySelector('.bx-check-double');
+                    if (checkIcon) {
+                        // Replace check icon with eye icon
+                        checkIcon.className = 'icon-base bx bx-show';
+                        checkIcon.style.color = '#007bff';
+                        checkIcon.setAttribute('title', 'Seen');
+                    }
+                });
+            }
+        });
+
+        // ✅ INITIALIZE ON PAGE LOAD
+        document.addEventListener("DOMContentLoaded", function () {
+            loadLastMessages();
+            updateUnreadCount();
+            addBackButton();
+
+            // Update unread count every 30 seconds
+            setInterval(updateUnreadCount, 30000);
+            setInterval(loadLastMessages, 10000); // Update last messages every 10 seconds
+
+            // Handle window resize for mobile
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 768) {
+                    document.querySelector('.chat-left').classList.remove('hide-on-mobile');
+                }
+                addBackButton();
+            });
+        });
+
+    </script>
+
+}

@@ -1,0 +1,294 @@
+@model Campus360.Models.UserMaster
+
+@{
+    ViewData["Title"] = "User Profile";
+}
+
+<link rel="stylesheet" href="~/css/UserProfile.css">
+
+<div class="user-profile-page">
+    <div class="profile-container">
+        <div class="row g-4">
+            <!-- Left Column - Profile Card -->
+            <div class="col-lg-4">
+                <div class="profile-card">
+                    <!-- Profile Picture -->
+                    <div class="profile-picture-container">
+                        @if (!string.IsNullOrEmpty(Model.Image))
+                        {
+                            <img src="@Url.Content(Model.Image.StartsWith("/") ? "~" + Model.Image : "~/User/" + Model.Image)"
+                                class="profile-picture" alt="@Model.Name" />
+                        }
+                        else
+                        {
+                            <div class="profile-avatar-fallback">
+                                @(Model.Name?.Substring(0, Math.Min(2, Model.Name?.Length ?? 0)).ToUpper() ?? "U")
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Name -->
+                    <h3 class="profile-name">@Model.Name</h3>
+
+                    <!-- Role Badge -->
+                    <div class="text-center">
+                        <span class="role-badge">@Model.RoleName</span>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <i class="icon-base bx bx-check-circle stat-icon"></i>
+                            <div class="stat-value">1.23k</div>
+                            <div class="stat-label">Task Done</div>
+                        </div>
+                        <div class="stat-item">
+                            <i class="icon-base bx bx-grid-alt stat-icon"></i>
+                            <div class="stat-value">568</div>
+                            <div class="stat-label">Project Done</div>
+                        </div>
+                    </div>
+
+                    <!-- Details Section -->
+                    <div class="details-section">
+                        <h5 class="details-heading">Details</h5>
+                        <div class="detail-item">
+                            <span class="detail-label">Username:</span>
+                            <span class="detail-value">@($"@{Model.Username}")</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Email:</span>
+                            <span class="detail-value">@(Model.Email ?? "N/A")</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Status:</span>
+                            <span class="detail-value status-active">@(Model.StatusName ?? "N/A")</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Role:</span>
+                            <span class="detail-value">@Model.RoleName</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Tax id:</span>
+                            <span class="detail-value">Tax-8965</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Contact:</span>
+                            <span class="detail-value">@(Model.MoblieNumber ?? "N/A")</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Languages:</span>
+                            <span class="detail-value">English</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Country:</span>
+                            <span class="detail-value">@(Model.StateName ?? "N/A")</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button class="btn-edit">
+                            <i class="icon-base bx bx-edit me-2"></i>Edit
+                        </button>
+                        <button class="btn-suspend">
+                            <i class="icon-base bx bx-user-x me-2"></i>Suspend
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Settings -->
+            <div class="col-lg-8">
+                <div class="settings-container">
+                    <!-- Tabs Navigation -->
+                    <div class="settings-tabs">
+                        <button class="settings-tab" data-tab="account">
+                            <i class="icon-base bx bx-user"></i>
+                            <span>Account</span>
+                        </button>
+                        <button class="settings-tab active" data-tab="security">
+                            <i class="icon-base bx bx-lock"></i>
+                            <span>Security</span>
+                        </button>
+                        <button class="settings-tab" data-tab="billing">
+                            <i class="icon-base bx bx-file"></i>
+                            <span>Billing & Plans</span>
+                        </button>
+                        <button class="settings-tab" data-tab="notifications">
+                            <i class="icon-base bx bx-bell"></i>
+                            <span>Notifications</span>
+                        </button>
+                        <button class="settings-tab" data-tab="connections">
+                            <i class="icon-base bx bx-link-alt"></i>
+                            <span>Connections</span>
+                        </button>
+                    </div>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content">
+                        <!-- Security Tab (Active by default) -->
+                        <div class="tab-pane active" id="security-tab">
+                            <!-- Change Password Section -->
+                            <div class="settings-section">
+                                <h5 class="section-heading">Change Password</h5>
+
+                                <div class="alert-box">
+                                    <p class="alert-text">Ensure that these requirements are met Minimum 8 characters
+                                        long, uppercase & symbol</p>
+                                    <button class="alert-close" onclick="this.parentElement.style.display='none'"
+                                        aria-label="Close">
+                                        <i class="icon-base bx bx-x"></i>
+                                    </button>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="newPassword">New Password</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="newPassword"
+                                            placeholder="Enter new password">
+                                        <i class="icon-base bx bx-hide input-icon toggle-password"
+                                            data-target="newPassword" role="button"
+                                            aria-label="Toggle password visibility"></i>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="confirmPassword">Confirm New Password</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="confirmPassword"
+                                            placeholder="Confirm new password">
+                                        <i class="icon-base bx bx-hide input-icon toggle-password"
+                                            data-target="confirmPassword" role="button"
+                                            aria-label="Toggle password visibility"></i>
+                                    </div>
+                                </div>
+
+                                <button class="btn-primary">
+                                    <i class="icon-base bx bx-lock me-2"></i>Change Password
+                                </button>
+                            </div>
+
+                            <!-- Two-step Verification Section -->
+                            <div class="settings-section">
+                                <h5 class="section-heading">Two-steps verification</h5>
+                                <p class="section-description">Keep your account secure with authentication step.</p>
+
+                                <div class="form-group">
+                                    <label class="form-label">SMS</label>
+                                    <div class="sms-input-group">
+                                        <input type="text" class="form-control"
+                                            value="@(Model.MoblieNumber ?? "+1(968) 945-8832")" readonly>
+                                        <button class="icon-button" type="button" title="Edit"
+                                            aria-label="Edit SMS number">
+                                            <i class="icon-base bx bx-edit"></i>
+                                        </button>
+                                        <button class="icon-button" type="button" title="Add"
+                                            aria-label="Add SMS number">
+                                            <i class="icon-base bx bx-user-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <p class="section-description">
+                                    Two-factor authentication adds an additional layer of security to your account by
+                                    requiring more than just a password to log in.
+                                    <a href="#" class="info-link">Learn more</a>.
+                                </p>
+                            </div>
+
+                            <!-- Recent Devices Section -->
+                            <div class="settings-section">
+                                <h5 class="section-heading">Recent Devices</h5>
+                                <p class="section-description">We need permission from your browser to show your
+                                    account's sign-in history. <a href="#" class="info-link">Refresh</a></p>
+                            </div>
+                        </div>
+
+                        <!-- Account Tab -->
+                        <div class="tab-pane" id="account-tab" style="display: none;">
+                            <div class="settings-section">
+                                <h5 class="section-heading">Account Information</h5>
+                                <p class="section-description">Update your account information here.</p>
+                                <!-- Add account settings content here -->
+                            </div>
+                        </div>
+
+                        <!-- Billing Tab -->
+                        <div class="tab-pane" id="billing-tab" style="display: none;">
+                            <div class="settings-section">
+                                <h5 class="section-heading">Billing & Plans</h5>
+                                <p class="section-description">Manage your billing and subscription plans.</p>
+                                <!-- Add billing content here -->
+                            </div>
+                        </div>
+
+                        <!-- Notifications Tab -->
+                        <div class="tab-pane" id="notifications-tab" style="display: none;">
+                            <div class="settings-section">
+                                <h5 class="section-heading">Notifications</h5>
+                                <p class="section-description">Configure your notification preferences.</p>
+                                <!-- Add notifications content here -->
+                            </div>
+                        </div>
+
+                        <!-- Connections Tab -->
+                        <div class="tab-pane" id="connections-tab" style="display: none;">
+                            <div class="settings-section">
+                                <h5 class="section-heading">Connections</h5>
+                                <p class="section-description">Manage your connected accounts and services.</p>
+                                <!-- Add connections content here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tab switching functionality
+    document.addEventListener('DOMContentLoaded', function () {
+        const tabs = document.querySelectorAll('.settings-tab');
+        const tabPanes = document.querySelectorAll('.tab-pane');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function () {
+                // Remove active class from all tabs
+                tabs.forEach(t => t.classList.remove('active'));
+                // Add active class to clicked tab
+                this.classList.add('active');
+
+                // Hide all tab panes
+                tabPanes.forEach(pane => {
+                    pane.classList.remove('active');
+                    pane.style.display = 'none';
+                });
+
+                // Show corresponding tab pane
+                const tabName = this.getAttribute('data-tab');
+                const targetPane = document.getElementById(tabName + '-tab');
+                if (targetPane) {
+                    targetPane.classList.add('active');
+                    targetPane.style.display = 'block';
+                }
+            });
+        });
+
+        // Password visibility toggle
+        document.querySelectorAll('.toggle-password').forEach(icon => {
+            icon.addEventListener('click', function () {
+                const targetId = this.getAttribute('data-target');
+                const input = document.getElementById(targetId);
+                if (!input) return;
+
+                const isPassword = input.type === 'password';
+
+                input.type = isPassword ? 'text' : 'password';
+                this.classList.toggle('bx-hide');
+                this.classList.toggle('bx-show');
+            });
+        });
+    });
+</script>

@@ -1,0 +1,330 @@
+.custom-tabs .nav-link {
+  color: #6c757d;
+}
+
+  /* Hover */
+  .custom-tabs .nav-link:hover {
+    color: #fff !important;
+    background: #696CFF;
+    border-radius: 5px;
+  }
+
+  /* Active tab */
+  .custom-tabs .nav-link.active,
+  .custom-tabs .nav-link.show {
+    background: #696CFF;
+    color: #fff !important;
+    border-radius: 5px;
+  }
+
+  /* When clicking (focus & active state) */
+  .custom-tabs .nav-link:focus,
+  .custom-tabs .nav-link:active {
+    background: #696CFF;
+    color: #fff !important;
+    outline: none;
+    box-shadow: none;
+  }
+
+  /* Remove Bootstrap blue focus border */
+  .custom-tabs .nav-link:focus-visible {
+    outline: none;
+  }
+
+
+/* Profile Card */
+.profile-card {
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.profile-avatar {
+  width: 120px;
+  height: 120px;
+  font-size: 48px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+}
+
+/* Stats Card */
+.stat-item {
+  padding: 15px;
+  border-radius: 10px;
+  background: #f8f9fa;
+}
+
+  .stat-item .icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stat-item.done .icon {
+    background: #d4f8e8;
+    color: #28a745;
+  }
+
+  .stat-item.project .icon {
+    background: #fff3cd;
+    color: #ffc107;
+  }
+
+/* Detail Items */
+.detail-item {
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+  .detail-item:last-child {
+    border-bottom: none;
+  }
+
+.detail-label {
+  color: #6c757d;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.detail-value {
+  color: #333;
+  font-weight: 600;
+}
+
+/* Form Styling */
+.form-section {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.alert-requirements {
+  background: #fff8e6;
+  border: 1px solid #ffe0a3;
+  border-radius: 10px;
+  padding: 16px 20px;
+  color: #b8860b;
+}
+
+  .alert-requirements .title {
+    font-weight: 600;
+    color: #d4a106;
+    margin-bottom: 4px;
+  }
+
+.custom-input {
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 12px 45px 12px 16px;
+  font-size: 14px;
+}
+
+  .custom-input:focus {
+    border-color: #696CFF;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+  }
+
+.input-group-custom {
+  position: relative;
+}
+
+  .input-group-custom .toggle-icon {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+    cursor: pointer;
+  }
+
+.btn-primary-custom {
+  color: #fff;
+  background: #696CFF;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 24px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+  .btn-primary-custom:hover {
+    color: #fff;
+    background: #636CFF;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+  }
+
+/* Status Badge */
+.status-badge {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+  .status-badge.active {
+    background: #d4f8e8;
+    color: #28a745;
+  }
+
+/* Stamp Upload Card */
+.stamp-upload-card {
+  border: 2px dashed #e0e0e0;
+  border-radius: 12px;
+  padding: 30px;
+  text-align: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+  .stamp-upload-card:hover {
+    border-color: #7c3aed;
+    background: #faf8ff;
+  }
+
+.stamp-preview {
+  width: 150px;
+  height: 150px;
+  border-radius: 12px;
+  object-fit: contain;
+  border: 1px solid #e0e0e0;
+}
+
+.logo-wrapper {
+  width: 240px; /* control size here */
+  height: 60px;
+ 
+}
+
+.company-logo {
+  width: 100%;
+  height: 100%;
+ 
+}
+
+
+/* ===== SETTINGS TABS (TOP BAR) ===== */
+.settings-tabs {
+  display: flex;
+  gap: 10px;
+  background: #f4f5fa;
+  padding: 8px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.settings-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #6c757d;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+  .settings-tab i {
+    font-size: 16px;
+  }
+
+  /* Hover */
+  .settings-tab:hover {
+    background: #e9e9ff;
+    color: #696cff;
+  }
+
+  /* Active (THIS IS KEY) */
+  .settings-tab.active {
+    background: #696cff;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(105, 108, 255, 0.35);
+  }
+
+    .settings-tab.active i {
+      color: #fff;
+    }
+
+/* ===== TAB CONTENT FIX ===== */
+.tab-content {
+  margin-top: 0;
+}
+
+.tab-pane {
+  display: none;
+}
+
+  .tab-pane.active {
+    display: block;
+  }
+
+/* ===== SETTINGS SECTION (CARDS) ===== */
+.settings-section {
+  background: #fff;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+}
+
+/* ===== ALERT BOX ===== */
+.alert-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff4d6;
+  color: #b45309;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+
+.alert-text {
+  font-size: 14px;
+  margin: 0;
+}
+
+.alert-close {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: #b45309;
+}
+
+/* ===== INPUTS ===== */
+.input-group {
+  position: relative;
+}
+
+.input-icon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #9ca3af;
+}
+
+/* ===== BUTTON ===== */
+.btn-primary {
+  background: #696cff;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+  .btn-primary:hover {
+    background: #5b5ef7;
+    box-shadow: 0 6px 14px rgba(105, 108, 255, 0.35);
+  }

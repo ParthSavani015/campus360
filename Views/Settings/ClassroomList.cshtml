@@ -1,0 +1,225 @@
+@model List<Campus360.Models.RoomListModel>
+
+@{
+    ViewData["Title"] = "Classroom List";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/List.css" />
+    <style>
+        .export-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .export-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            z-index: 1000;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            width: 150px;
+        }
+
+            .export-menu.show {
+                display: block;
+            }
+
+            .export-menu a {
+                display: block;
+                padding: 8px 12px;
+                color: #333;
+                text-decoration: none;
+            }
+
+                .export-menu a:hover {
+                    background: #f8f9fa;
+                }
+
+        th.sortable {
+            cursor: pointer;
+        }
+
+        th.sorted-asc:after {
+            content: " ↑";
+        }
+
+        th.sorted-desc:after {
+            content: " ↓";
+        }
+    </style>
+}
+
+<div class="col-xl-12">
+
+    <!-- Filters -->
+    <div class="card mb-4 user-list-card">
+        <div class="card-body">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-3">
+                    <input type="text" id="searchRoom" class="form-control filter-input" placeholder="Search Room" />
+                </div>
+                <div class="col-md-3">
+                    <select id="filterCategory" class="form-select filter-input">
+                        <option value="">-- Room Category --</option>
+                        <option>Classroom</option>
+                        <option>Lab</option>
+                        <option>Seminar Hall</option>
+                        <option>Auditorium</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select id="filterDepartment" class="form-select filter-input">
+                        <option value="">-- Department --</option>
+                        @foreach (var d in ViewBag.Departments ?? new List<dynamic>())
+                        {
+                            <option value="@d.DepartmentName">@d.DepartmentName</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card user-list-card">
+        <div class="card-header d-flex justify-content-end gap-2">
+
+            <div class="export-dropdown">
+                <button id="exportBtn" class="btn btn-outline-secondary">
+                    <i class="bi bi-download"></i> Export
+                </button>
+                <div class="export-menu" id="exportMenu">
+                    <a href="#" id="exportCsv"><i class="bi bi-file-earmark-spreadsheet"></i> CSV</a>
+                    <a href="#" id="exportPdf"><i class="bi bi-filetype-pdf"></i> PDF</a>
+                </div>
+            </div>
+
+            <a href="/Settings/CreateClassRoom" class="btn btn-primary px-4">
+                <i class="bi bi-plus-lg"></i> Add Classroom
+            </a>
+        </div>
+
+        <div class="card-body">
+            <table id="roomTable" class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th class="sortable" data-col="0">CODE</th>
+                        <th class="sortable" data-col="1">NAME</th>
+                        <th class="sortable" data-col="2">CATEGORY</th>
+                        <th class="sortable" data-col="3">DEPARTMENT</th>
+                        <th class="sortable" data-col="4">COURSE</th>
+                        <th class="sortable" data-col="5">CAPACITY</th>
+                        <th class="sortable" data-col="6">STATUS</th>
+                        <th class="text-center">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody id="roomBody">
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td>@r.RoomCode</td>
+                            <td>@r.RoomName</td>
+                            <td>@r.RoomCategory</td>
+                            <td>@r.DepartmentName</td>
+                            <td>@(string.IsNullOrEmpty(r.CourseName) ? "-" : r.CourseName)</td>
+                            <td>@r.SeatingCapacity</td>
+                            <td>
+                                @if (r.IsActive)
+                                {
+                                    <span class="badge bg-label-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-label-danger">Inactive</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a href="/Settings/EditClassRoom?id=@r.Id" title="Edit">
+                                    <i class="icon-base bx bx-pencil text-warning"></i>
+                                </a>
+                                <a href="javascript:void(0);"
+                                   onclick="confirmDelete({
+                                           title:'Delete Classroom?',
+                                           text:'This classroom will be deactivated',
+                                           url:'/Settings/DeleteClassRoom',
+                                           id:@r.Id
+                                       })"
+                                   class="text-danger ms-2">
+                                    <i class="icon-base bx bx-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <div id="infoText"></div>
+                <ul class="pagination" id="pagination"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        $(function () {
+            var rowsPerPage = 10, currentPage = 1, sortCol = null, sortDir = 'asc';
+            var allRows = [];
+
+            $('#roomBody tr').each(function () {
+                allRows.push({
+                    html: $(this).prop('outerHTML'),
+                    cells: $(this).find('td').map(function () {
+                        return $(this).text().toLowerCase();
+                    }).get()
+                });
+            });
+
+            function updateTable() {
+                var search = $('#searchRoom').val().toLowerCase();
+                var category = $('#filterCategory').val().toLowerCase();
+                var dept = $('#filterDepartment').val().toLowerCase();
+
+                var filtered = allRows.filter(r =>
+                    (!search || r.cells.join(' ').includes(search)) &&
+                    (!category || r.cells[2].includes(category)) &&
+                    (!dept || r.cells[3].includes(dept))
+                );
+
+                if (sortCol !== null) {
+                    filtered.sort((a, b) =>
+                        sortDir === 'asc'
+                        ? a.cells[sortCol].localeCompare(b.cells[sortCol])
+                        : b.cells[sortCol].localeCompare(a.cells[sortCol])
+                    );
+                }
+
+                var start = (currentPage - 1) * rowsPerPage;
+                $('#roomBody').html(filtered.slice(start, start + rowsPerPage).map(r => r.html).join(''));
+                $('#infoText').text(`Showing ${filtered.length} entries`);
+            }
+
+            $('th.sortable').click(function () {
+                var col = $(this).data('col');
+                sortDir = sortCol === col && sortDir === 'asc' ? 'desc' : 'asc';
+                sortCol = col;
+                updateTable();
+            });
+
+            $('.filter-input').on('keyup change', updateTable);
+
+            $('#exportBtn').click(e => { e.stopPropagation(); $('#exportMenu').toggleClass('show'); });
+            $(document).click(() => $('#exportMenu').removeClass('show'));
+
+            updateTable();
+        });
+    </script>
+}

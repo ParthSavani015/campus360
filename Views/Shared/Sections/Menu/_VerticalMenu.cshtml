@@ -1,0 +1,708 @@
+@{
+  TempData.Keep();
+  string? currentPage = ViewContext.HttpContext.Request.Path;
+  ViewData["container"] = (ViewData["container"] ?? "container-fluid");
+  ViewData["containerNav"] = (ViewData["containerNav"] ?? "container-fluid");
+}
+
+<link rel="stylesheet" href="~/css/demo.css" />
+
+<!-- Menu -->
+@* ! Do this simple *@
+<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+
+  @* ! Hide app brand if navbar-full *@
+  <div
+    class='app-brand demo @((@ViewData["navbarFull"] != null && Convert.ToBoolean(@ViewData["navbarFull"])) ? "d-xl-none" : "")'>
+    <a asp-controller="Dashboards" asp-action="Index" class="app-brand-link">
+      <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block">
+        <i class="icon-base bx bx-chevron-left"></i>
+      </a>
+      <span class="app-brand-logo demo">
+        @await Html.PartialAsync("../_Partials/_Macros")
+      </span>
+      <span class="app-brand-text demo menu-text fw-bold ms-2"><img src="@TempData.Peek("appName")"
+     alt="Campus360"
+     class="app-brand-logo demo"
+     height="30" width="100%" />
+</span>
+    </a>
+
+    <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
+      <i class="icon-base bx bx-chevron-left d-block d-xl-none align-middle"></i>
+    </a>
+  </div>
+
+  <div class="menu-divider mt-0"></div>
+
+  <div class="menu-inner-shadow"></div>
+
+  @* ! Full version menu-items *@
+  <ul class="menu-inner py-1 ps ps--active-y">
+    <!-- Dashboards -->
+    <li class='menu-item@(currentPage.EndsWith("/") || currentPage.StartsWith("/Dashboards/") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base bx bx-home-smile"></i>
+        <div class="text-truncate" data-i18n="Dashboards">Dashboards</div>
+        @* <span class="badge rounded-pill bg-danger ms-auto">5</span> *@
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/" ? " active" : "")'>
+          <a asp-controller="Dashboards" asp-action="Index" class="menu-link">
+            <div class="text-truncate">Analytics</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Dashboards/CRM" ? " active" : "")'>
+          <a href="https://demos.themeselection.com/sneat-aspnet-core-mvc-admin-template/html/vertical-menu-template/dashboards-crm.html"
+            target="_blank" class="menu-link">
+            <div class="text-truncate">CRM</div>
+            <div class="badge rounded-pill bg-label-primary text-uppercase fs-tiny ms-auto">Pro</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ecommerce/Dashboard" ? " active" : "")'>
+          <a href="https://demos.themeselection.com/sneat-aspnet-core-mvc-admin-template/html/vertical-menu-template/app-ecommerce-dashboard.html"
+            target="_blank" class="menu-link">
+            <div class="text-truncate">eCommerce</div>
+            <div class="badge rounded-pill bg-label-primary text-uppercase fs-tiny ms-auto">Pro</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Logistics/Dashboard" ? " active" : "")'>
+          <a href="https://demos.themeselection.com/sneat-aspnet-core-mvc-admin-template/html/vertical-menu-template/app-logistics-dashboard.html"
+            target="_blank" class="menu-link">
+            <div class="text-truncate">Logistics</div>
+            <div class="badge rounded-pill bg-label-primary text-uppercase fs-tiny ms-auto">Pro</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Academy/Dashboard" ? " active" : "")'>
+          <a href="https://demos.themeselection.com/sneat-aspnet-core-mvc-admin-template/html/vertical-menu-template/app-academy-dashboard.html"
+            target="_blank" class="menu-link">
+            <div class="text-truncate">Academy</div>
+            <div class="badge rounded-pill bg-label-primary text-uppercase fs-tiny ms-auto">Pro</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <!-- Layouts -->
+    <li class='menu-item@(currentPage.StartsWith("/LayoutExamples") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base bx bx-layout"></i>
+        <div class="text-truncate">Layouts</div>
+      </a>
+
+      <ul class="menu-sub">
+
+        <li class='menu-item@(currentPage == "/LayoutExamples/WithoutMenu" ? " active" : "")'>
+          <a asp-controller="LayoutExamples" asp-action="WithoutMenu" class="menu-link">
+            <div class="text-truncate">Without menu</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/LayoutExamples/WithoutNavbar" ? " active" : "")'>
+          <a asp-controller="LayoutExamples" asp-action="WithoutNavbar" class="menu-link">
+            <div class="text-truncate">Without navbar</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/LayoutExamples/Fluid" ? " active" : "")'>
+          <a asp-controller="LayoutExamples" asp-action="Fluid" class="menu-link">
+            <div class="text-truncate">Fluid</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/LayoutExamples/Container" ? " active" : "")'>
+          <a asp-controller="LayoutExamples" asp-action="Container" class="menu-link">
+            <div class="text-truncate">Container</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/LayoutExamples/Blank" ? " active" : "")'>
+          <a asp-controller="LayoutExamples" asp-action="Blank" class="menu-link">
+            <div class="text-truncate">Blank</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <!-- Front Pages -->
+    <li class='menu-item@(currentPage.StartsWith("/FrontPages") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base bx bx-store"></i>
+        <div class="text-truncate">Front Pages</div>
+        <div class="badge rounded-pill bg-label-primary text-uppercase fs-tiny ms-auto">Pro</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/FrontPages/LandingPage" ? " active" : "")'>
+          <a href="https://demos.themeselection.com/sneat-aspnet-core-mvc-admin-template/html/front-pages/landing-page.html"
+            class="menu-link" target="_blank">
+            <div class="text-truncate">Landing</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/FrontPages/PricingPage" ? " active" : "")'>
+          <a href="https://demos.themeselection.com/sneat-aspnet-core-mvc-admin-template/html/front-pages/pricing-page.html"
+            class="menu-link" target="_blank">
+            <div class="text-truncate">Pricing</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/FrontPages/PaymentPage" ? " active" : "")'>
+          <a href="https://demos.themeselection.com/sneat-aspnet-core-mvc-admin-template/html/front-pages/payment-page.html"
+            class="menu-link" target="_blank">
+            <div class="text-truncate">Payment</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/FrontPages/CheckoutPage" ? " active" : "")'>
+          <a href="https://demos.themeselection.com/sneat-aspnet-core-mvc-admin-template/html/front-pages/checkout-page.html"
+            class="menu-link" target="_blank">
+            <div class="text-truncate">Checkout</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/FrontPages/HelpCenterLanding" ? " active" : "")'>
+          <a href="https://demos.themeselection.com/sneat-aspnet-core-mvc-admin-template/html/front-pages/help-center-landing.html"
+            class="menu-link" target="_blank">
+            <div class="text-truncate">Help Center</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+     <li class='menu-item@(currentPage == "/Calendar/CalendarEvent" ? " active" : "")'>
+        <a asp-controller="Calendar" asp-action="CalendarEvent" class="menu-link">
+          <i class="menu-icon icon-base bx bx-calendar"></i>
+          <div class="text-truncate">Calendar</div>
+        </a>
+     </li>
+
+
+    <!-- Settings Section -->
+    <li class="menu-header small text-uppercase"><span class="menu-header-text">Settings</span></li>
+
+    <!-- Main Settings -->
+    <li class='menu-item@(currentPage.StartsWith("/Settings/") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base bx bx-cog"></i>
+        <div class="text-truncate">Settings</div>
+      </a>
+      <ul class="menu-sub">
+        <!-- Company Profile -->
+        <li class='menu-item@(currentPage == "/Settings/CompanyProfile" ? " active" : "")'>
+          <a asp-controller="Settings" asp-action="CompanyProfile" class="menu-link">
+            <i class="menu-icon icon-base bx bx-building"></i>
+            <div class="text-truncate">Company Profile</div>
+          </a>
+        </li>
+
+        <!-- Academic Setup -->
+        <li class='menu-item@(currentPage.StartsWith("/Settings/AcademicSetup") ? " active open" : "")'>
+          <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon icon-base bx bx-book-open"></i>
+            <div class="text-truncate">Academic Setup</div>
+          </a>
+          <ul class="menu-sub">
+            <li class='menu-item@(currentPage == "/Settings/AcademicSetup/AcademicYear" ? " active" : "")'>
+              <a asp-controller="Settings" asp-action="AcademicYear" class="menu-link">
+                <i class="menu-icon icon-base bx bx-calendar"></i>
+                <div class="text-truncate">Academic Year</div>
+              </a>
+            </li>
+            <li class='menu-item@(currentPage == "/Settings/AcademicSetup/Department" ? " active" : "")'>
+              <a asp-controller="Department" asp-action="DepartmentList" class="menu-link">
+                <i class="menu-icon icon-base bx bx-buildings"></i>
+                <div class="text-truncate">Department</div>
+              </a>
+            </li>
+            <li class='menu-item@(currentPage == "/Settings/AcademicSetup/CourseClass" ? " active" : "")'>
+              <a asp-controller="Course" asp-action="CourseList" class="menu-link">
+                <i class="menu-icon icon-base bx bx-book"></i>
+                <div class="text-truncate">Course / Class</div>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Classroom Management -->
+        <li class='menu-item@(currentPage.StartsWith("/Settings/ClassroomManagement") ? " active open" : "")'>
+          <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon icon-base bx bx-home"></i>
+            <div class="text-truncate">Classroom Management</div>
+          </a>
+          <ul class="menu-sub">
+            <li class='menu-item@(currentPage == "/Settings/ClassroomManagement/CreateClassRoom" ? " active" : "")'>
+              <a asp-controller="Settings" asp-action="CreateClassRoom" class="menu-link">
+                <i class="menu-icon icon-base bx bx-door-open"></i>
+                <div class="text-truncate">Classroom Master</div>
+              </a>
+            </li>
+            <li class='menu-item@(currentPage == "/Settings/ClassroomManagement/CreateTimeTable" ? " active" : "")'>
+              <a asp-controller="Settings" asp-action="CreateTimeTable" class="menu-link">
+                <i class="menu-icon icon-base bx bx-time"></i>
+                <div class="text-truncate">Timetable</div>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Staff Assignment -->
+        <li class='menu-item@(currentPage.StartsWith("/Settings/StaffAssignment") ? " active open" : "")'>
+          <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon icon-base bx bx-user-check"></i>
+            <div class="text-truncate">Staff Assign</div>
+          </a>
+          <ul class="menu-sub">
+            <li class='menu-item@(currentPage == "/Settings/StaffAssignment/AssignHodToDepartment" ? " active" : "")'>
+              <a asp-controller="Settings" asp-action="AssignHodToDepartment" class="menu-link">
+                <i class="menu-icon icon-base bx bx-user-plus"></i>
+                <div class="text-truncate">HOD / Class Teacher Assign</div>
+              </a>
+            </li>
+            <li class='menu-item@(currentPage == "/Settings/StaffAssignment/FacultySubjectAssign" ? " active" : "")'>
+              <a asp-controller="Settings" asp-action="FacultySubjectAssign" class="menu-link">
+                <i class="menu-icon icon-base bx bx-user-voice"></i>
+                <div class="text-truncate">Faculty Assign</div>
+              </a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+
+    <!-- Users -->
+    <li class='menu-item@(currentPage.StartsWith("/User/") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base bx bx-user"></i>
+        <div class="text-truncate">Users</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/User/UserList" ? " active" : "")'>
+          <a asp-controller="User" asp-action="UserList" class="menu-link">
+            <div class="text-truncate">List</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage.StartsWith("/User/UserProfile") ? " active" : "")'>
+          <a href="javascript:void(0);" class="menu-link">
+            <div class="text-truncate">View</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <!-- Components -->
+    <li class="menu-header small text-uppercase"><span class="menu-header-text">Components</span></li>
+    <!-- Cards -->
+    <li class='menu-item@(currentPage == "/Cards/Basic" ? " active" : "")'>
+      <a asp-controller="Cards" asp-action="Basic" class="menu-link">
+        <i class="menu-icon icon-base bx bx-collection"></i>
+        <div class="text-truncate" data-i18n="Cards">Cards</div>
+      </a>
+    </li>
+    <!-- User interface -->
+    <li class='menu-item@(currentPage.StartsWith("/Ui") ? " active open" : "")'>
+      <a href="javascript:void(0)" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base bx bx-box"></i>
+        <div class="text-truncate">User interface</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/Ui/Accordion" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="Accordion" class="menu-link">
+            <div class="text-truncate">Accordion</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/Alerts" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="Alerts" class="menu-link">
+            <div class="text-truncate">Alerts</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/Badges" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="Badges" class="menu-link">
+            <div class="text-truncate">Badges</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/Buttons" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="Buttons" class="menu-link">
+            <div class="text-truncate">Buttons</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/Carousel" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="Carousel" class="menu-link">
+            <div class="text-truncate">Carousel</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/Collapse" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="Collapse" class="menu-link">
+            <div class="text-truncate">Collapse</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/Dropdowns" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="Dropdowns" class="menu-link">
+            <div class="text-truncate">Dropdowns</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/Footer" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="Footer" class="menu-link">
+            <div class="text-truncate">Footer</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/ListGroups" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="ListGroups" class="menu-link">
+            <div class="text-truncate">List groups</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/Modals" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="Modals" class="menu-link">
+            <div class="text-truncate">Modals</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/Navbar" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="Navbar" class="menu-link">
+            <div class="text-truncate">Navbar</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/Offcanvas" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="Offcanvas" class="menu-link">
+            <div class="text-truncate">Offcanvas</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/PaginationBreadcrumbs" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="PaginationBreadcrumbs" class="menu-link">
+            <div class="text-truncate">Pagination &amp; Breadcrumbs</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/Progress" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="Progress" class="menu-link">
+            <div class="text-truncate">Progress</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/Spinners" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="Spinners" class="menu-link">
+            <div class="text-truncate">Spinners</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/TabsPills" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="TabsPills" class="menu-link">
+            <div class="text-truncate">Tabs &amp; Pills</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/Toasts" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="Toasts" class="menu-link">
+            <div class="text-truncate">Toasts</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/TooltipsPopovers" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="TooltipsPopovers" class="menu-link">
+            <div class="text-truncate">Tooltips &amp; Popovers</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Ui/Typography" ? " active" : "")'>
+          <a asp-controller="Ui" asp-action="Typography" class="menu-link">
+            <div class="text-truncate">Typography</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <!-- Extended components -->
+    <li class='menu-item@(currentPage.StartsWith("/ExtendedUi") ? " active open" : "")'>
+      <a href="javascript:void(0)" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base bx bx-copy"></i>
+        <div class="text-truncate">Extended UI</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/ExtendedUi/PerfectScrollbar" ? " active" : "")'>
+          <a asp-controller="ExtendedUi" asp-action="PerfectScrollbar" class="menu-link">
+            <div class="text-truncate">Perfect scrollbar</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/ExtendedUi/TextDivider" ? " active" : "")'>
+          <a asp-controller="ExtendedUi" asp-action="TextDivider" class="menu-link">
+            <div class="text-truncate">Text Divider</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <!-- Icons -->
+    <li class='menu-item@(currentPage == "/Icons/Boxicons" ? " active" : "")'>
+      <a asp-controller="Icons" asp-action="Boxicons" class="menu-link">
+        <i class="menu-icon icon-base bx bx-crown"></i>
+        <div class="text-truncate">Boxicons</div>
+      </a>
+    </li>
+
+    <!-- Forms & Tables -->
+    <li class="menu-header small text-uppercase"><span class="menu-header-text">Forms &amp; Tables</span></li>
+    <!-- Forms -->
+    <li class='menu-item@(currentPage.StartsWith("/Forms") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base bx bx-detail"></i>
+        <div class="text-truncate">Form Elements</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/Forms/BasicInputs" ? " active" : "")'>
+          <a asp-controller="Forms" asp-action="BasicInputs" class="menu-link">
+            <div class="text-truncate">Basic Inputs</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Forms/InputGroups" ? " active" : "")'>
+          <a asp-controller="Forms" asp-action="InputGroups" class="menu-link">
+            <div class="text-truncate">Input groups</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+    <li class='menu-item@(currentPage.StartsWith("/FormLayouts") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base bx bx-detail"></i>
+        <div class="text-truncate">Form Layouts</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/FormLayouts/Vertical" ? " active" : "")'>
+          <a asp-controller="FormLayouts" asp-action="Vertical" class="menu-link">
+            <div class="text-truncate">Vertical Form</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/FormLayouts/Horizontal" ? " active" : "")'>
+          <a asp-controller="FormLayouts" asp-action="Horizontal" class="menu-link">
+            <div class="text-truncate">Horizontal Form</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+    <!-- Form Validation -->
+    <li class='menu-item@(currentPage == "/FormValidation/Validation" ? " active" : "")'>
+      <a href="https://demos.themeselection.com/sneat-aspnet-core-mvc-admin-template/html/vertical-menu-template/form-validation.html"
+        target="_blank" class="menu-link">
+        <i class="menu-icon icon-base bx bx-list-check"></i>
+        <div class="text-truncate">Form Validation</div>
+        <div class="badge rounded-pill bg-label-primary text-uppercase fs-tiny ms-auto">Pro</div>
+      </a>
+    </li>
+    <!-- Tables -->
+    <li class='menu-item@(currentPage == "/Tables/Basic" ? " active" : "")'>
+      <a asp-controller="Tables" asp-action="Basic" class="menu-link">
+        <i class="menu-icon icon-base bx bx-table"></i>
+        <div class="text-truncate">Tables</div>
+      </a>
+    </li>
+    <!-- Data Tables -->
+    <li class='menu-item@(currentPage == "/Tables/DataTablesBasic" ? " active" : "")'>
+      <a href="https://demos.themeselection.com/sneat-aspnet-core-mvc-admin-template/html/vertical-menu-template/tables-datatables-basic.html"
+        target="_blank" class="menu-link">
+        <i class="menu-icon icon-base bx bx-grid"></i>
+        <div class="text-truncate">Datatables</div>
+        <div class="badge rounded-pill bg-label-primary text-uppercase fs-tiny ms-auto">Pro</div>
+      </a>
+    </li>
+    <!-- Misc -->
+    <li class="menu-header small text-uppercase"><span class="menu-header-text">Misc</span></li>
+    <li class="menu-item">
+      <a href='@TempData.Peek("support")' target="_blank" class="menu-link">
+        <i class="menu-icon icon-base bx bx-support"></i>
+        <div class="text-truncate">Support</div>
+      </a>
+    </li>
+    <li class="menu-item">
+      <a href='@TempData.Peek("documentation")' target="_blank" class="menu-link">
+        <i class="menu-icon icon-base bx bx-file"></i>
+        <div class="text-truncate">Documentation</div>
+      </a>
+    </li>
+  </ul>
+
+
+</aside>
+<!-- / Menu -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const root = document.documentElement;
+    const layoutMenu = document.getElementById('layout-menu');
+    let hoverTimeout;
+    let interactionTimeout;
+    let isInteracting = false; // Flag to track if user is interacting with sidebar
+    let clickCollapseLock = false; // Flag to prevent hover expansion immediately after click
+    const COLLAPSE_LOCK_KEY = "sidebarClickCollapseLock";
+
+    function lockHoverMode(persist = true) {
+      clickCollapseLock = true;
+      root.classList.add("layout-menu-click-locked");
+      if (persist && window.sessionStorage) {
+        sessionStorage.setItem(COLLAPSE_LOCK_KEY, "1");
+      }
+    }
+
+    function unlockHoverMode(clearPersist = true) {
+      clickCollapseLock = false;
+      root.classList.remove("layout-menu-click-locked");
+      if (clearPersist && window.sessionStorage) {
+        sessionStorage.removeItem(COLLAPSE_LOCK_KEY);
+      }
+    }
+
+    function shouldCollapseOnClick(target) {
+      if (!target) return false;
+      const link = target.closest('.menu-link');
+      if (!link) return false;
+      return link.classList.contains('menu-toggle');
+    }
+
+    function isLargeScreen() {
+      return window.innerWidth >= 1200;
+    }
+
+    function expandSidebar() {
+      clearTimeout(hoverTimeout);
+      root.classList.remove("layout-menu-collapsed");
+    }
+
+    function collapseSidebar() {
+      if (!isInteracting && isLargeScreen()) {
+        hoverTimeout = setTimeout(function () {
+          if (!isInteracting) {
+            root.classList.add("layout-menu-collapsed");
+          }
+        }, 300); // Delay before collapsing
+      }
+    }
+
+    function setInteracting(value) {
+      isInteracting = value;
+      clearTimeout(interactionTimeout);
+      if (value) {
+        expandSidebar();
+      } else {
+        // Reset after a delay
+        interactionTimeout = setTimeout(function () {
+          isInteracting = false;
+        }, 1000);
+      }
+    }
+
+    function setupHoverBehavior() {
+      if (!layoutMenu) return;
+      unlockHoverMode(false);
+
+      // Remove existing listeners if any
+      layoutMenu.removeEventListener('mouseenter', handleMouseEnter);
+      layoutMenu.removeEventListener('mouseleave', handleMouseLeave);
+
+      // Remove click listeners
+      const menuLinks = layoutMenu.querySelectorAll('.menu-link, .menu-toggle');
+      menuLinks.forEach(link => {
+        link.removeEventListener('click', handleMenuClick);
+        link.removeEventListener('mousedown', handleMenuMouseDown);
+      });
+
+      if (isLargeScreen()) {
+        // Set sidebar to collapsed by default on large screens
+        root.classList.add("layout-menu-collapsed");
+
+        // Persisted collapse lock from previous click?
+        if (window.sessionStorage && sessionStorage.getItem(COLLAPSE_LOCK_KEY) === "1") {
+          lockHoverMode(false);
+          root.classList.add("layout-menu-collapsed");
+        }
+
+        // Add hover listeners
+        layoutMenu.addEventListener('mouseenter', handleMouseEnter);
+        layoutMenu.addEventListener('mouseleave', handleMouseLeave);
+
+        // Add click and mousedown listeners to all menu items
+        menuLinks.forEach(link => {
+          link.addEventListener('click', handleMenuClick);
+          link.addEventListener('mousedown', handleMenuMouseDown);
+        });
+      } else {
+        // On small screens, ensure menu is expanded
+        root.classList.remove("layout-menu-collapsed");
+        unlockHoverMode();
+      }
+    }
+
+    function handleMouseEnter() {
+      // Don't expand if we just collapsed due to a click
+      if (clickCollapseLock) {
+        return;
+      }
+      clearTimeout(hoverTimeout);
+      expandSidebar();
+    }
+
+    function handleMouseLeave(e) {
+      // Check if mouse is moving to a submenu or child element
+      const relatedTarget = e.relatedTarget;
+      if (relatedTarget && layoutMenu.contains(relatedTarget)) {
+        return; // Mouse is still within sidebar
+      }
+      unlockHoverMode();
+      // Only collapse if not interacting
+      if (!isInteracting) {
+        collapseSidebar();
+      }
+    }
+
+    function collapseSidebarAfterClick() {
+      if (!isLargeScreen()) return;
+      isInteracting = false;
+      clearTimeout(hoverTimeout);
+      root.classList.add("layout-menu-collapsed");
+      lockHoverMode();
+    }
+
+    function handleMenuClick(e) {
+      const target = e.target.closest('.menu-link');
+      if (!target) return;
+
+      // Check if it's a menu-toggle (parent menu item) - don't collapse
+      if (target.classList.contains('menu-toggle')) {
+        // Don't collapse sidebar for parent menu items
+        return;
+      }
+
+      // Only collapse sidebar when clicking on actual navigation links (submenu items)
+      // Check if it's a real link (has href and not javascript:void(0))
+      const href = target.getAttribute('href');
+      if (href && href !== 'javascript:void(0);' && !href.startsWith('#')) {
+        collapseSidebarAfterClick();
+      }
+    }
+
+    function handleMenuMouseDown(e) {
+      // Don't prevent collapse on mousedown - let it collapse on click
+    }
+
+    // Keep sidebar expanded when mouse is over menu inner area
+    function setupMenuInteractions() {
+      if (!layoutMenu) return;
+
+      const menuInner = layoutMenu.querySelector('.menu-inner');
+      if (menuInner) {
+        menuInner.addEventListener('mouseenter', function () {
+          // Don't expand if we just collapsed due to a click
+          if (clickCollapseLock) {
+            return;
+          }
+          clearTimeout(hoverTimeout);
+          expandSidebar();
+        });
+
+        // Handle clicks on submenu items - close sidebar only on actual navigation
+        const submenuItems = layoutMenu.querySelectorAll('.menu-sub .menu-link');
+        submenuItems.forEach(item => {
+          item.addEventListener('click', function (e) {
+            const href = this.getAttribute('href');
+            // Only collapse if it's a real navigation link
+            if (href && href !== 'javascript:void(0);' && !href.startsWith('#') && isLargeScreen()) {
+              collapseSidebarAfterClick();
+            }
+          });
+        });
+      }
+    }
+
+    // Initialize on page load
+    setupHoverBehavior();
+    setupMenuInteractions();
+
+    // Handle window resize
+    window.addEventListener('resize', function () {
+      setupHoverBehavior();
+    });
+  });
+
+</script>
